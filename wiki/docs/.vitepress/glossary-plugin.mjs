@@ -15,7 +15,6 @@ export function glossaryPlugin(md, { docsRoot, base = '/' }) {
     const pattern = new RegExp(terms.map((t) => escape(t.name)).join('|'), 'g')
     const byName = new Map(terms.map((t) => [t.name, t]))
     const byHref = new Map(terms.map((t) => [t.href, t]))
-    const seen = new Set()
     let enabled = true
     let htmlDepth = 0
     const trackHtml = (html) => {
@@ -29,7 +28,6 @@ export function glossaryPlugin(md, { docsRoot, base = '/' }) {
       token.attrJoin('class', 'glossary-term')
       token.attrSet('data-glossary-name', term.name)
       token.attrSet('data-glossary-summary', term.summary)
-      seen.add(term.name)
     }
     for (let i = 0; i < state.tokens.length; i++) {
       const block = state.tokens[i]
@@ -38,7 +36,8 @@ export function glossaryPlugin(md, { docsRoot, base = '/' }) {
         if (block.content.trim() === '<!-- glossary:on -->') enabled = true
         trackHtml(block.content)
       }
-      if (!enabled || block.type !== 'inline' || state.tokens[i - 1]?.type === 'heading_open') continue
+      if (!enabled || block.type !== 'inline' ||
+        ['heading_open', 'th_open'].includes(state.tokens[i - 1]?.type)) continue
       let linkDepth = 0
       const children = []
       for (const token of block.children ?? []) {
@@ -60,7 +59,7 @@ export function glossaryPlugin(md, { docsRoot, base = '/' }) {
             const term = byName.get(match[0])
             const before = token.content[match.index - 1] ?? ''
             const after = token.content[match.index + match[0].length] ?? ''
-            if (seen.has(term.name) || /[\p{L}\p{N}_]/u.test(before.replace(/[\u4e00-\u9fff]/g, '')) ||
+            if (/[\p{L}\p{N}_]/u.test(before.replace(/[\u4e00-\u9fff]/g, '')) ||
               /[\p{L}\p{N}_]/u.test(after.replace(/[\u4e00-\u9fff]/g, ''))) continue
             const text = (content) => Object.assign(new state.Token('text', '', 0), { content })
             if (match.index > offset) children.push(text(token.content.slice(offset, match.index)))
