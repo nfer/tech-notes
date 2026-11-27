@@ -12,7 +12,7 @@ updated: 2026-11-26
 
 ## claim 是什么
 
-RFC 7519 的术语表给的定义是：
+`claim` 中文常译作「声明」。RFC 7519 的术语表给的定义是：
 
 > A piece of information asserted about a subject.
 

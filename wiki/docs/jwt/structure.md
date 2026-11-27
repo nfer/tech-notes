@@ -1,7 +1,7 @@
 ---
 title: JWT 三段结构
 order: 1
-description: header.payload.signature 各装了什么，签名输入与 HMAC-SHA256
+description: header、payload、signature 三段的内容，签名输入与 HMAC-SHA256
 tags: [jwt, jws, base64url, hmac]
 lesson: L1
 updated: 2026-11-26
@@ -11,13 +11,15 @@ updated: 2026-11-26
 
 > 一句话：JWT 是 `base64url(header).base64url(payload).base64url(signature)`，签名只覆盖前两段，且默认**不加密**。
 
-## 三个部分
+## 三段的内容
 
-| 段 | 装什么 | 典型字段 |
+| 段 | 内容 | 常见字段 |
 | --- | --- | --- |
 | header | 元数据 | `alg`、`typ`、`kid` |
-| payload | claims（声明） | `sub`、`exp`、`iat`、`aud`、`iss`、`jti` |
-| signature | 签名值 | 签名算法输出的 base64url |
+| payload | 声明 | `sub`、`exp`、`iat`、`aud`、`iss`、`jti` |
+| signature | 签名值 | — |
+
+## 三段都是 base64url 编码
 
 三段都用 **base64url** 编码：把 base64 里的 `+` `/` 换成 `-` `_`，并去掉末尾的 `=` 填充。目的是让 token 能安全地放进 URL、Header、Cookie，且不含分隔符 `.`。
 
