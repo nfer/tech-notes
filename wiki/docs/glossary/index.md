@@ -9,4 +9,5 @@ order: 2
 
 ## 笔记
 
-- [认证与令牌术语](/glossary/auth) — JOSE、JWS、JWE 与 HMAC
+- [认证与令牌术语](/glossary/auth) — JWT 格式、签名算法、授权与身份认证
+- [Web 与安全术语](/glossary/web) — JSON、HTTP、传输保护与请求攻击
