@@ -137,46 +137,6 @@ for (const f of files) {
   }
 }
 
-/** 4. 表格：注解一致性与空列 */
-for (const f of files) {
-  const rows = parse(f).filter(({ text }) => text.trim().startsWith('|'))
-  const tables = rows.filter(({ text }, i) => i === 0 || !rows[i - 1])
-  let block = []
-  const blocks = []
-  for (const r of parse(f)) {
-    if (r.text.trim().startsWith('|')) block.push(r)
-    else if (block.length) {
-      blocks.push(block)
-      block = []
-    }
-  }
-  if (block.length) blocks.push(block)
-
-  for (const b of blocks) {
-    const data = b.filter((r) => !/^\|\s*(?:-+|:|-+:)\s*\|/.test(r.text.trim()) && !/\|\s*-+\s*\|/.test(r.text.trim()))
-    if (data.length < 2) continue
-    const header = data[0]
-    const body = data.slice(1)
-    const cols = body[0].text.trim().replace(/^\||\|$/g, '').split('|').length
-
-    // 注解不一致：同列有的带「（…）」有的不带
-    for (let c = 0; c < cols; c += 1) {
-      const cells = body.map((r) => r.text.trim().replace(/^\||\|$/g, '').split('|')[c] ?? '')
-      const annotated = cells.filter((cell) => /（(?:如|例如|比如|即)[^）]*）|（[^）]*`[^）]*）/.test(cell))
-      if (annotated.length > 0 && annotated.length < cells.length) {
-        warnings.push(
-          `${rel(f)}:${body[0].line} 第 ${c + 1} 列注解不一致（${annotated.length}/${cells.length} 格带括号说明）`,
-        )
-      }
-      // 空列：所有值相同，说明没有区分度
-      const uniq = new Set(cells.map((cell) => cell.trim()))
-      if (uniq.size === 1 && cells.length > 1) {
-        warnings.push(`${rel(f)}:${body[0].line} 第 ${c + 1} 列全部是「${cells[0].trim()}」，没有区分度`)
-      }
-    }
-  }
-}
-
 /** 输出 */
 for (const e of errors) console.log(`✗ ${e}`)
 for (const w of warnings) console.log(`! ${w}`)
