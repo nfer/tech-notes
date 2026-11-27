@@ -11,9 +11,8 @@
  * - 同一对象的不同名称是否衔接，名称相近但用途不同的概念是否区分。
  * 这些要求不通过关键词或正则自动判断，0 个错误不代替人工核对。
  */
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { readGlossary } from './glossary.mjs'
 
 const DOCS = resolve(import.meta.dirname, '../docs')
 const errors = []
@@ -31,12 +30,6 @@ function walk(dir) {
 
 const files = walk(DOCS)
 const rel = (f) => relative(DOCS, f)
-
-/** 术语释义与固定锚点使用和构建相同的规则。 */
-let glossary = []
-try { glossary = readGlossary(DOCS) }
-catch (error) { errors.push(`术语说明：${error.message}`) }
-const glossaryTargets = new Set(glossary.map((term) => term.href))
 
 /** 把文件切成「行 + 是否在配套实验节」的形式 */
 function parse(f) {
@@ -120,21 +113,6 @@ function isExempt(file, text) {
   if (/^(配套实验|对应实验)/.test(text.trim())) return true
   if (/（对应实验/.test(text)) return true
   return false
-}
-
-/** 3. 链接可达 */
-for (const f of files) {
-  const raw = readFileSync(f, 'utf8')
-  for (const m of raw.matchAll(/\]\((\/[^)#\s]+)(#[^)]*)?\)/g)) {
-    const path = m[1]
-    const target = path.endsWith('/')
-      ? join(DOCS, path.slice(1), 'index.md')
-      : join(DOCS, `${path.slice(1)}.md`)
-    if (!existsSync(target)) errors.push(`${rel(f)} 死链：${path}`)
-    if (path.startsWith('/glossary/') && m[2] && !glossaryTargets.has(path + m[2])) {
-      errors.push(`${rel(f)} 术语小节不存在：${path}${m[2]}`)
-    }
-  }
 }
 
 /** 输出 */

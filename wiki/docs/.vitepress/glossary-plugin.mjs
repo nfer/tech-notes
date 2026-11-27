@@ -1,20 +1,65 @@
 import { readGlossary } from '../../scripts/glossary.mjs'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 export function glossaryPlugin(md, { docsRoot, base = '/' }) {
   const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const collectingAnchors = Symbol('glossary-heading-anchors')
+  const headingAnchors = (tokens) => new Set(tokens
+    .filter((token) => token.type === 'heading_open')
+    .map((token) => token.attrGet('id')))
   md.core.ruler.push('glossary', (state) => {
+    // 用同一个 Markdown 渲染器读取普通章节锚点，避免另写标题转锚点规则。
+    if (state.env[collectingAnchors]) {
+      state.env[collectingAnchors].anchors = headingAnchors(state.tokens)
+      return
+    }
     const terms = readGlossary(docsRoot).sort((a, b) => b.name.length - a.name.length)
-    if (!terms.length || state.env.frontmatter?.glossary === false) return
     const path = String(state.env.relativePath ?? state.env.path ?? '').replace(/\\/g, '/')
-    if (/(^|\/)glossary\//.test(path)) return
-    // 使用 VitePress 的 include 依赖追踪，释义修改时使引用页的渲染缓存失效。
+    const byHref = new Map(terms.map((term) => [term.href, term]))
     const includes = state.env.includes ??= []
-    for (const source of new Set(terms.map((term) => term.source))) {
+    const dependOn = (source) => {
       if (!includes.includes(source)) includes.push(source)
+    }
+    const canonicalHref = (href) => {
+      if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return null
+      const local = href.startsWith(base) ? '/' + href.slice(base.length) : href
+      const url = new URL(local, `https://wiki.invalid/${path}`)
+      if (!url.pathname.startsWith('/glossary/')) return null
+      const pathname = decodeURIComponent(url.pathname).replace(/\.(?:md|html)$/, '')
+      return pathname + decodeURIComponent(url.hash)
+    }
+    const anchorsByFile = new Map()
+    // 校验遍历全部 Markdown 链接，不受提示开关、标题或术语页豁免影响。
+    for (const block of state.tokens) {
+      for (const token of block.children ?? []) {
+        if (token.type !== 'link_open') continue
+        const href = token.attrGet('href') ?? ''
+        const canonical = canonicalHref(href)
+        if (!canonical?.includes('#')) continue
+        const [target, anchor] = canonical.split('#')
+        const source = resolve(docsRoot, '.' + target + (target.endsWith('/') ? 'index.md' : '.md'))
+        // 不存在的页面由 VitePress 内置死链检查处理。
+        if (!existsSync(source)) continue
+        dependOn(source)
+        if (byHref.has(canonical)) continue
+        if (!anchorsByFile.has(source)) {
+          const env = { relativePath: target.slice(1), [collectingAnchors]: {} }
+          md.render(readFileSync(source, 'utf8'), env)
+          anchorsByFile.set(source, env[collectingAnchors].anchors)
+        }
+        if (!anchorsByFile.get(source).has(anchor)) {
+          throw new Error(`${path || 'Markdown 页面'}：术语页锚点不存在：${href}`)
+        }
+      }
+    }
+    if (!terms.length || state.env.frontmatter?.glossary === false || /(^|\/)glossary\//.test(path)) return
+    // 使用 VitePress 的 include 依赖追踪，释义修改时使引用页的渲染缓存失效。
+    for (const source of new Set(terms.map((term) => term.source))) {
+      dependOn(source)
     }
     const pattern = new RegExp(terms.map((t) => escape(t.name)).join('|'), 'g')
     const byName = new Map(terms.map((t) => [t.name, t]))
-    const byHref = new Map(terms.map((t) => [t.href, t]))
     let enabled = true
     let htmlDepth = 0
     const trackHtml = (html) => {
@@ -44,8 +89,7 @@ export function glossaryPlugin(md, { docsRoot, base = '/' }) {
         if (token.type === 'link_open') {
           linkDepth++
           const href = token.attrGet('href') ?? ''
-          const canonical = href.startsWith(base) ? '/' + href.slice(base.length) : href
-          const term = byHref.get(canonical.replace(/\.(?:md|html)(?=#)/, ''))
+          const term = byHref.get(canonicalHref(href))
           if (term) decorate(token, term)
         }
         if (token.type === 'html_inline') {
