@@ -177,25 +177,6 @@ for (const f of files) {
   }
 }
 
-/** 5. 单次出现的行内术语（可能未解释，人工判断） */
-const seen = new Map()
-for (const f of files) {
-  const raw = readFileSync(f, 'utf8')
-  for (const m of raw.matchAll(/`([^`\n]+)`/g)) {
-    const token = m[1].trim()
-    if (!token || /^[\s\p{P}\d$+-]+$/u.test(token)) continue
-    if (/[\s/{}()=<>+."]/.test(token)) continue
-    if (/^(?:HS|RS|ES|PS)\d{3}$/.test(token)) continue
-    if (/^[A-Z0-9_-]+$/.test(token)) continue
-    if (['input', 'admin', 'tenant', 'bearer', 'jwt', 'error', 'header', 'payload', 'signature', 'raw'].includes(token)) continue
-    if (!seen.has(token)) seen.set(token, [])
-    seen.get(token).push(rel(f))
-  }
-}
-for (const [token, where] of seen) {
-  if (where.length === 1) warnings.push(`术语只出现一次（确认是否已解释）：\`${token}\` — ${where[0]}`)
-}
-
 /** 输出 */
 for (const e of errors) console.log(`✗ ${e}`)
 for (const w of warnings) console.log(`! ${w}`)
