@@ -87,9 +87,14 @@ function tokenizeZh(text: string): string[] {
   return tokens
 }
 
+const base = '/tech-notes/'
+
 export default defineConfig({
   lang: 'zh-CN',
-  base: '/tech-notes/',
+  base,
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
+  ],
   title: '个人 Wiki',
   description: '边学边记，按主题沉淀',
   lastUpdated: true,
