@@ -58,18 +58,19 @@ const alpha = { text: 'ALPHA', href: `${base}glossary/first.html#alpha`, name: '
 const beta = { text: 'BETA', href: `${base}glossary/second.html#beta`, name: 'BETA', summary: 'Beta definition.' }
 const paragraphs = (html) => [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((match) => match[1])
 
-test('only the first eligible occurrence gets a link with the definition and deployment base', () => {
-  const html = render('ALPHA 和 BETA。\n\nALPHA 和 BETA。')
+test('every eligible occurrence gets a link with the definition and deployment base', () => {
+  const html = render('ALPHA 和 ALPHA，BETA。\n\nALPHA 和 BETA。')
   const [first, second] = paragraphs(html)
-  assert.deepEqual(termLinks(first), [alpha, beta])
-  assert.deepEqual(termLinks(second), [])
+  assert.deepEqual(termLinks(first), [alpha, alpha, beta])
+  assert.deepEqual(termLinks(second), [alpha, beta])
   for (const link of links(first)) {
     assert.ok(link.attrs.class.split(/\s+/).includes('glossary-term'))
   }
 })
 
 test('longer registered names take precedence', () => {
-  assert.deepEqual(termLinks(render('ALPHA PLUS 和 ALPHA。')), [
+  assert.deepEqual(termLinks(render('ALPHA PLUS 和 ALPHA PLUS，ALPHA。')), [
+    { text: 'ALPHA PLUS', href: `${base}glossary/first.html#alpha-plus`, name: 'ALPHA PLUS', summary: 'Longer term definition.' },
     { text: 'ALPHA PLUS', href: `${base}glossary/first.html#alpha-plus`, name: 'ALPHA PLUS', summary: 'Longer term definition.' },
     alpha,
   ])
@@ -82,7 +83,7 @@ for (const [label, source, excludedPattern] of [
   ['inline HTML', '<span>ALPHA</span>\n\nALPHA', /<span>([\s\S]*?)<\/span>/],
   ['block HTML', '<details>\n\nALPHA\n\n</details>\n\nALPHA', /<details>([\s\S]*?)<\/details>/],
 ]) {
-  test(`${label} stays unlinked and does not consume the first eligible occurrence`, () => {
+  test(`${label} stays unlinked while ordinary body text gets a hint`, () => {
     const html = render(source)
     const excluded = html.match(excludedPattern)
     assert.ok(excluded, `${label} 应保留原有结构`)
@@ -91,7 +92,7 @@ for (const [label, source, excludedPattern] of [
   })
 }
 
-test('ordinary links preserve their destination and do not consume the first occurrence', () => {
+test('ordinary links preserve their destination while body text gets a hint', () => {
   const html = render('[ALPHA](/notes/other)\n\nALPHA')
   const [first, second] = paragraphs(html)
   assert.equal(links(first)[0].attrs.href, `${base}notes/other.html`)
@@ -111,7 +112,7 @@ for (const extension of ['', '.md', '.html']) {
     const html = render(`[术语定义](/glossary/first${extension}#alpha)\n\nALPHA`)
     const [first, second] = paragraphs(html)
     assert.deepEqual(termLinks(first), [{ ...alpha, text: '术语定义' }])
-    assert.deepEqual(termLinks(second), [])
+    assert.deepEqual(termLinks(second), [alpha])
   })
 }
 
@@ -126,10 +127,23 @@ test('glossary pages do not annotate themselves', () => {
 })
 
 test('region opt-out skips only the disabled region', () => {
-  const html = render('<!-- glossary:off -->\n\nALPHA\n\n<!-- glossary:on -->\n\nALPHA')
-  const [disabled, enabled] = paragraphs(html)
+  const html = render('ALPHA\n\n<!-- glossary:off -->\n\nALPHA\n\n<!-- glossary:on -->\n\nALPHA')
+  const [before, disabled, enabled] = paragraphs(html)
+  assert.deepEqual(termLinks(before), [alpha])
   assert.deepEqual(termLinks(disabled), [])
   assert.deepEqual(termLinks(enabled), [alpha])
+})
+
+test('table column headings stay unlinked while every data-cell occurrence gets a hint', () => {
+  const html = render('| ALPHA | BETA |\n| --- | --- |\n| ALPHA | BETA |\n| ALPHA | BETA |')
+  const header = html.match(/<thead>([\s\S]*?)<\/thead>/)
+  assert.ok(header)
+  assert.deepEqual(termLinks(header[1]), [])
+  const cells = [...html.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)]
+  assert.equal(cells.length, 4)
+  for (const [i, cell] of cells.entries()) {
+    assert.deepEqual(termLinks(cell[1]), [i % 2 === 0 ? alpha : beta])
+  }
 })
 
 test('dependency registration includes definition pages once and excludes the index', () => {
