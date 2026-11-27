@@ -23,6 +23,10 @@ Alpha definition.
 
 Further explanation.
 
+### Further details
+
+Additional context.
+
 ## ALPHA PLUS {#alpha-plus}
 
 Longer term definition.
@@ -115,6 +119,91 @@ for (const extension of ['', '.md', '.html']) {
     assert.deepEqual(termLinks(second), [alpha])
   })
 }
+
+// 链接校验独立于提示开关；原有提示位置和释义预期保持不变。
+for (const href of [
+  '/glossary/first#missing',
+  '/glossary/first.md#missing',
+  '/glossary/first.html#missing',
+  `${base}glossary/first.html#missing`,
+  '../glossary/first.md#missing',
+]) {
+  test(`glossary link validation rejects missing anchor in ${href}`, () => {
+    assert.throws(() => render(`[Definition](${href})`), (error) => {
+      assert.match(error.message, /notes\/example\.md/)
+      assert.ok(error.message.includes(href), '错误应包含原始链接')
+      assert.match(error.message, /锚点不存在/)
+      return true
+    })
+  })
+}
+
+for (const source of [
+  '---\nglossary: false\n---\n\n[Definition](/glossary/first#missing)',
+  '<!-- glossary:off -->\n\n[Definition](/glossary/first#missing)',
+  '# [Definition](/glossary/first#missing)',
+  '| [Definition](/glossary/first#missing) |\n| --- |\n| value |',
+  '[Definition][term]\n\n[term]: /glossary/first#missing',
+]) {
+  test(`glossary link validation still applies to ${source.split('\n')[0]}`, () => {
+    assert.throws(() => render(source), /锚点不存在/)
+  })
+}
+
+test('glossary pages validate cross-page and same-page references without adding hints', () => {
+  const env = { relativePath: 'glossary/first.md' }
+  assert.throws(() => render('[Definition](./second.md#missing)', env), /锚点不存在/)
+  assert.throws(() => render('[Definition](#missing)', env), /锚点不存在/)
+  assert.deepEqual(termLinks(render('[Definition](#alpha)', env)), [])
+})
+
+test('valid relative and reference links receive the existing term hint', () => {
+  for (const source of [
+    '[Definition](../glossary/first.md#alpha)',
+    '[Definition][term]\n\n[term]: ../glossary/first.html#alpha',
+  ]) {
+    const [link] = termLinks(render(source))
+    assert.equal(link.name, 'ALPHA')
+    assert.equal(link.summary, 'Alpha definition.')
+  }
+})
+
+test('ordinary glossary heading anchors are valid without term hints', () => {
+  for (const href of ['/glossary/first#fixture-terms', '/glossary/first#further-details', '/glossary/#fixture-index']) {
+    assert.deepEqual(termLinks(render(`[Section](${href})`)), [])
+  }
+})
+
+test('code, raw HTML, external links and links outside the glossary stay outside anchor validation', () => {
+  for (const source of [
+    '`[Definition](/glossary/first#missing)`',
+    '```md\n[Definition](/glossary/first#missing)\n```',
+    '<a href="/glossary/first#missing">Definition</a>',
+    '[External](https://example.com/glossary/first#missing)',
+    '[External](//example.com/glossary/first#missing)',
+    '[Other page](/notes/other#missing)',
+    '[Definition page](/glossary/first)',
+    '[Missing page](/glossary/nonexistent#missing)',
+  ]) assert.doesNotThrow(() => render(source))
+})
+
+test('anchor validation registers target dependencies even when hints are disabled', () => {
+  const env = { relativePath: 'notes/example.md' }
+  md.render('---\nglossary: false\n---\n\n[Section](/glossary/#fixture-index)', env)
+  assert.ok(env.includes?.includes(join(docsRoot, 'glossary/index.md')))
+})
+
+test('ordinary anchor validation refreshes after the target heading changes', () => {
+  const file = join(docsRoot, 'glossary/index.md')
+  assert.doesNotThrow(() => render('[Section](/glossary/#fixture-index)'))
+  writeFileSync(file, '# Renamed index\n')
+  try {
+    assert.throws(() => render('[Section](/glossary/#fixture-index)'), /锚点不存在/)
+    assert.doesNotThrow(() => render('[Section](/glossary/#renamed-index)'))
+  } finally {
+    writeFileSync(file, '# Fixture index\n')
+  }
+})
 
 test('page opt-out prevents automatic and explicit glossary hints', () => {
   const html = render('---\nglossary: false\n---\n\nALPHA [定义](/glossary/first#alpha)')
