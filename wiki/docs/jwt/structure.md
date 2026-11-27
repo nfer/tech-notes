@@ -40,15 +40,9 @@ const input = `${headerB64}.${payloadB64}`
 
 ## 签名怎么算：HMAC 与 HS256
 
-对上面拼出来的 `input`，HS256 的算法是 `HMAC-SHA256(input, secret)`。名字拆开看：
+HS256 使用共享密钥，通过 HMAC 与 SHA-256 对前两段拼接后的内容生成 256 位（32 字节）的认证码。
 
-| 部分 | 含义 |
-| --- | --- |
-| **HMAC** | 带密钥的哈希（Keyed-Hash Message Authentication Code），不是普通 hash |
-| **SHA-256** | HMAC 内部用的哈希函数，输出固定 256 bit = 32 字节 |
-| **HS** | HMAC + SHA 的缩写，`HS256` 就是 HMAC-SHA256 |
-
-HMAC 和普通 hash 的唯一区别是**它需要一把密钥**：同一个输入、同一把 secret，结果永远一样；换一把 secret，结果完全不同；没有 secret，算不出正确签名。
+验证方用同一把密钥重新计算，并与令牌中的认证码比较。生成和验证认证码都需要密钥，没有密钥就无法为篡改后的内容生成有效的认证码。
 
 ```js
 // HS256：HMAC-SHA256(input, secret)

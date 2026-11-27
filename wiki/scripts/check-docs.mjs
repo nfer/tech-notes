@@ -8,6 +8,7 @@
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
+import { readGlossary } from './glossary.mjs'
 
 const DOCS = resolve(import.meta.dirname, '../docs')
 const errors = []
@@ -25,6 +26,12 @@ function walk(dir) {
 
 const files = walk(DOCS)
 const rel = (f) => relative(DOCS, f)
+
+/** 术语释义与固定锚点使用和构建相同的规则。 */
+let glossary = []
+try { glossary = readGlossary(DOCS) }
+catch (error) { errors.push(`术语说明：${error.message}`) }
+const glossaryTargets = new Set(glossary.map((term) => term.href))
 
 /** 把文件切成「行 + 是否在配套实验节」的形式 */
 function parse(f) {
@@ -119,6 +126,9 @@ for (const f of files) {
       ? join(DOCS, path.slice(1), 'index.md')
       : join(DOCS, `${path.slice(1)}.md`)
     if (!existsSync(target)) errors.push(`${rel(f)} 死链：${path}`)
+    if (path.startsWith('/glossary/') && m[2] && !glossaryTargets.has(path + m[2])) {
+      errors.push(`${rel(f)} 术语小节不存在：${path}${m[2]}`)
+    }
   }
 }
 
