@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createMarkdownRenderer } from 'vitepress'
@@ -50,7 +50,10 @@ test('page and region opt-outs, and glossary pages', () => {
 test('definition files are registered for live updates', () => {
   const env = { relativePath: 'jwt/example.md', includes: [] }
   md.render('JOSE', env)
-  assert.deepEqual(env.includes, [join(docsRoot, 'glossary/auth.md')])
+  const pages = readdirSync(join(docsRoot, 'glossary'))
+    .filter((file) => file.endsWith('.md') && file !== 'index.md')
+    .map((file) => join(docsRoot, 'glossary', file))
+  assert.deepEqual(env.includes.sort(), pages.sort())
 })
 
 test('glossary validation rejects missing definitions, duplicate names and anchors', () => {
