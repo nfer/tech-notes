@@ -93,6 +93,23 @@ const base = '/tech-notes/'
 export default defineConfig({
   lang: 'zh-CN',
   base,
+  vite: {
+    plugins: [{
+      name: 'wiki-dev-defaults',
+      // VitePress 1.6 的静态 server 配置会覆盖启动参数；这里只补默认值。
+      config(config, { command }) {
+        if (command !== 'serve') return
+        return {
+          server: {
+            host: '127.0.0.1',
+            port: 5180,
+            strictPort: true,
+            ...config.server,
+          },
+        }
+      },
+    }],
+  },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
   ],

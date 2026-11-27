@@ -35,7 +35,7 @@ jobs:
         working-directory: wiki
 
       - name: Docs check
-        run: ./check
+        run: pnpm check
         working-directory: wiki
 
       - name: Wiki tests
@@ -43,7 +43,7 @@ jobs:
         working-directory: wiki
 
       - name: Build
-        run: ./build
+        run: pnpm build
         working-directory: wiki
 
       - uses: actions/configure-pages@v6
