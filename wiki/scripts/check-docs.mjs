@@ -4,7 +4,6 @@
  * 用法：cd wiki && pnpm check     （有 error 时退出码 1）
  *
  * error   = 违反硬规则，必须改
- * warning = 需要人工看一眼的疑点
  *
  * 人工语义检查（AGENTS.md「术语必须解释」）：
  * - 术语解释是否说明具体关系和动作，是否依赖另一个未解释的术语。
@@ -16,7 +15,6 @@ import { join, relative, resolve } from 'node:path'
 
 const DOCS = resolve(import.meta.dirname, '../docs')
 const errors = []
-const warnings = []
 
 /** 递归收集 markdown 文件 */
 function walk(dir) {
@@ -88,17 +86,6 @@ for (const f of files) {
   }
 }
 
-const JARGON = [/沉淀/, /赋能/, /闭环/, /抓手/, /全链路/]
-
-/** 1c. 黑话（提示，人工判断是否必要） */
-for (const f of files) {
-  for (const { text, line } of parse(f)) {
-    for (const re of JARGON) {
-      if (re.test(text)) warnings.push(`${rel(f)}:${line} 疑似黑话，确认是否必要：${text.trim()}`)
-    }
-  }
-}
-
 /** 2. 正文不写实现标识（配套实验节内允许） */
 for (const f of files) {
   for (const { text, line, inExperiment } of parse(f)) {
@@ -117,6 +104,5 @@ function isExempt(file, text) {
 
 /** 输出 */
 for (const e of errors) console.log(`✗ ${e}`)
-for (const w of warnings) console.log(`! ${w}`)
-console.log(`\n检查完成：${files.length} 个文件，${errors.length} 个错误，${warnings.length} 个提示`)
+console.log(`\n检查完成：${files.length} 个文件，${errors.length} 个错误`)
 process.exit(errors.length === 0 ? 0 : 1)

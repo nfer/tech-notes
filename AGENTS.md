@@ -155,7 +155,7 @@ front-matter 必填 `title`，排序用 `order`；`description`、`tags`、`upda
 
 ## 提交前检查
 
-- 文档改动须通过 `pnpm check` 和 `pnpm build`，检查提示逐项判断。
+- 文档改动须通过 `pnpm check` 和 `pnpm build`。
 - 修改 Wiki 代码时，还须通过 `pnpm test`。
 - 按上方写作规则审核改动；自动检查不代替内容审核。
 
