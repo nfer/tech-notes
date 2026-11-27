@@ -1,0 +1,30 @@
+.vp-doc a.glossary-term {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+}
+
+.vp-doc a.glossary-term:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.glossary-tooltip {
+  position: fixed;
+  z-index: 100;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 12px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-elv);
+  color: var(--vp-c-text-1);
+  box-shadow: var(--vp-shadow-3);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.glossary-tooltip p { margin: 4px 0 0; }

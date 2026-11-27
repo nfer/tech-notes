@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { glossaryPlugin } from './glossary-plugin.mjs'
 
 const docsRoot = fileURLToPath(new URL('..', import.meta.url))
 
@@ -98,6 +99,9 @@ export default defineConfig({
   title: '个人 Wiki',
   description: '边学边记，按主题沉淀',
   lastUpdated: true,
+  markdown: {
+    config: (md) => md.use(glossaryPlugin, { docsRoot, base }),
+  },
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
