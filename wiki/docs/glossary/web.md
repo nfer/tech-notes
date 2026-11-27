@@ -28,7 +28,7 @@ HTTPS 是使用 TLS 保护通信的 HTTP，常称为 Hypertext Transfer Protocol
 
 ## TLS {#tls}
 
-TLS 是为通信提供加密、完整性保护和对端认证的协议，全称是 Transport Layer Security，常用于保护 Web 请求的传输。
+TLS 是保护通信的协议，全称是 Transport Layer Security，常用于 Web 请求的传输；它隐藏传输内容、检测内容是否被篡改，并支持验证连接另一方的身份。
 
 常见 Web 连接通过证书验证服务端身份，客户端身份认证则取决于具体配置。TLS 保护通信连接，不替代应用对用户身份、令牌有效期或访问权限的判断。
 
