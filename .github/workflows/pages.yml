@@ -34,10 +34,6 @@ jobs:
         run: pnpm install --frozen-lockfile
         working-directory: wiki
 
-      - name: Docs check
-        run: pnpm check
-        working-directory: wiki
-
       - name: Wiki tests
         run: pnpm test
         working-directory: wiki

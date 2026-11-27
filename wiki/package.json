@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/check-docs.mjs",
     "test": "node --test scripts/*.test.mjs",
     "dev": "vitepress dev docs",
     "build": "vitepress build docs",

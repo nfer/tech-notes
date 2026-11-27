@@ -20,7 +20,6 @@ pnpm dev       # 默认 http://127.0.0.1:5180/tech-notes/
 本地运行要求 PATH 里有 Node.js 22 和 pnpm 12.23.0，CI 使用相同版本。
 
 ```bash
-pnpm check     # 文档检查
 pnpm test      # Wiki 自动测试
 pnpm build     # 构建站点
 ```
