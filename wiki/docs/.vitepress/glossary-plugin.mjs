@@ -46,7 +46,7 @@ export function glossaryPlugin(md, { docsRoot, base = '/' }) {
           linkDepth++
           const href = token.attrGet('href') ?? ''
           const canonical = href.startsWith(base) ? '/' + href.slice(base.length) : href
-          const term = byHref.get(canonical.replace(/\.md(?=#)/, ''))
+          const term = byHref.get(canonical.replace(/\.(?:md|html)(?=#)/, ''))
           if (term) decorate(token, term)
         }
         if (token.type === 'html_inline') {
