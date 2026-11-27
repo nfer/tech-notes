@@ -12,7 +12,7 @@ updated: 2026-11-26
 
 ## header 里有什么
 
-header 是 JOSE Header，描述签名和加密用了什么参数。JWS 形式下常见三个字段：
+header 描述签名或加密所用的参数，规范中称为 JOSE Header。JOSE 是围绕 JSON 数据签名和加密的一组标准。采用 JWS 签名格式时，常见三个字段：
 
 | 字段 | 必填 | 含义 |
 | --- | --- | --- |
