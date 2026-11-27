@@ -1,0 +1,53 @@
+# 开发说明
+
+## 环境准备
+
+PATH 中需要 Node.js 22 和 pnpm 12.23.0，与 Pages CI 一致。
+
+在仓库根目录安装 Wiki 依赖：
+
+```bash
+cd wiki
+pnpm install
+```
+
+以下 Wiki 命令均在 `wiki/` 目录执行。
+
+## 本地运行
+
+启动 Wiki：
+
+```bash
+pnpm dev
+```
+
+默认地址为 <http://127.0.0.1:5180/tech-notes/>，端口被占用时启动失败。临时调整端口：
+
+```bash
+pnpm dev --port 5182
+```
+
+新增主题、页面配置和术语维护见 [Wiki 使用说明](wiki/docs/guide.md)。
+
+实验步骤见 [JWT 实验课](jwt-lab/README.md)。
+
+## 验证改动
+
+文档改动须构建通过；修改 Wiki 代码时，还须运行自动测试：
+
+```bash
+pnpm test
+pnpm build
+```
+
+`pnpm test` 使用 Node 内置测试运行器执行 `wiki/scripts/*.test.mjs`。Wiki 测试应能独立运行，无需手动启动服务；课程实验不纳入此入口。
+
+构建检查 Markdown 链接的目标页面、术语定义和指向术语页的章节锚点。
+
+测试修改与提交要求见 [AGENTS.md](AGENTS.md#测试修改与提交)。
+
+## CI 与发布
+
+[Pages 工作流](.github/workflows/pages.yml)由 `main` 分支推送或手动触发，依次安装依赖、运行 Wiki 测试、构建站点并发布到 GitHub Pages。测试或构建失败时停止发布。
+
+构建产物位于 `wiki/docs/.vitepress/dist/`。
