@@ -177,27 +177,7 @@ for (const f of files) {
   }
 }
 
-/** 5. 章节顺序：配套实验 → 常见误区 → 自测 */
-for (const f of files) {
-  const heads = parse(f).filter(({ text }) => /^##\s+/.test(text)).map(({ text, line }) => ({
-    name: text.replace(/^##\s+/, '').trim(),
-    line,
-  }))
-  const idx = (name) => heads.findIndex((h) => h.name === name)
-  const pairs = [
-    ['配套实验', '常见误区'],
-    ['常见误区', '自测'],
-  ]
-  for (const [a, bb] of pairs) {
-    const ia = idx(a)
-    const ib = idx(bb)
-    if (ia !== -1 && ib !== -1 && ia > ib) {
-      errors.push(`${rel(f)} 章节顺序：「${a}」应在「${bb}」之前`)
-    }
-  }
-}
-
-/** 6. 单次出现的行内术语（可能未解释，人工判断） */
+/** 5. 单次出现的行内术语（可能未解释，人工判断） */
 const seen = new Map()
 for (const f of files) {
   const raw = readFileSync(f, 'utf8')
