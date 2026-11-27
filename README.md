@@ -12,8 +12,10 @@
 ```bash
 cd wiki
 pnpm install   # 首次
-./dev          # 默认 5173；端口被占用会自动顺延，以终端输出为准
+./dev          # 默认 http://127.0.0.1:5180/tech-notes/
 ```
+
+默认端口为 5180；端口被占用时启动失败，不自动顺延。临时使用其他端口时执行 `./dev --port 5182`。`pnpm dev` 使用相同的默认设置。
 
 `./dev`、`./build`、`./check` 要求 PATH 里有 `node`（nvm / Homebrew 均可），找不到直接退出。node 不在 PATH 里时，用 `NODE_BIN` 指定它的路径。
 
