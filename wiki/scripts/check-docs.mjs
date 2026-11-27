@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 /**
- * 文档检查器：把 AGENTS.md 里的写作规则变成可执行的检查。
+ * 文档检查器：检查 AGENTS.md 中可以自动判断的写作规则。
  * 用法：cd wiki && ./check     （有 error 时退出码 1）
  *
  * error   = 违反硬规则，必须改
  * warning = 需要人工看一眼的疑点
+ *
+ * 人工语义检查（AGENTS.md「术语必须解释」）：
+ * - 术语解释是否说明具体关系和动作，是否依赖另一个未解释的术语。
+ * - 同一对象的不同名称是否衔接，名称相近但用途不同的概念是否区分。
+ * 这些要求不通过关键词或正则自动判断，0 个错误不代替人工核对。
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
