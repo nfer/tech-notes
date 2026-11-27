@@ -168,13 +168,13 @@ front-matter 必填 `title`，排序用 `order`；`description`、`tags`、`upda
 
 ## 提交前检查
 
-1. `cd wiki && ./check` 必须 0 个错误；提示项逐条判断，确认不是新引入的问题；
-2. `cd wiki && ./build` 通过（用 PATH 里的 node，见下）；
+1. `cd wiki && pnpm check` 必须 0 个错误；提示项逐条判断，确认不是新引入的问题；
+2. `cd wiki && pnpm build` 通过；
 3. 概念没有在 Wiki 与课程 README 里各写一遍；
 4. 新增或修改的链接，目标文件与其描述的内容对得上（检查器只验存在性）。
 5. 人工核对「术语必须解释」中的关系说明和名称衔接要求；这两项属于语义判断，不由检查器自动判定。
 
-`./check` 覆盖的规则：对话残留、翻译腔、正文实现标识、死链、表格注解不一致、空列、章节顺序、单次出现的术语。它实现的是本文件里的规则，规则改了要同步改 `wiki/scripts/check-docs.mjs`。
+`pnpm check` 覆盖的规则：对话残留、翻译腔、正文实现标识、死链、表格注解不一致、空列、章节顺序、单次出现的术语。它实现的是本文件里的规则，规则改了要同步改 `wiki/scripts/check-docs.mjs`。
 
 术语检查还覆盖名称冲突、释义格式、固定锚点和术语链接的目标小节。
 
@@ -183,5 +183,5 @@ front-matter 必填 `title`，排序用 `order`；`description`、`tags`、`upda
 - 一个关注点一个 commit；文档改动与代码改动分开；
 - 信息前缀：`docs(jwt):`、`feat(l2):`、`refactor(wiki):`、`fix(wiki):`；
 - 不提交 `node_modules/`、`dist/`、`.vitepress/cache/`；
-- `wiki/dev`、`wiki/build`、`wiki/check` 要求 PATH 里有 node，找不到直接退出；本机没有全局 node 时用 `NODE_BIN` 指定解释器；
+- Wiki 命令统一在 `wiki/` 下用 pnpm 执行，PATH 里需要有 Node.js 22 和 pnpm 12.23.0，与 CI 一致；
 - 实验代码直接 `node <脚本>` 运行，不提供包装脚本。

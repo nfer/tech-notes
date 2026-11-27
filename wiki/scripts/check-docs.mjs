@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 文档检查器：检查 AGENTS.md 中可以自动判断的写作规则。
- * 用法：cd wiki && ./check     （有 error 时退出码 1）
+ * 用法：cd wiki && pnpm check     （有 error 时退出码 1）
  *
  * error   = 违反硬规则，必须改
  * warning = 需要人工看一眼的疑点

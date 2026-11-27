@@ -12,12 +12,18 @@
 ```bash
 cd wiki
 pnpm install   # 首次
-./dev          # 默认 http://127.0.0.1:5180/tech-notes/
+pnpm dev       # 默认 http://127.0.0.1:5180/tech-notes/
 ```
 
-默认端口为 5180；端口被占用时启动失败，不自动顺延。临时使用其他端口时执行 `./dev --port 5182`。`pnpm dev` 使用相同的默认设置。
+默认端口为 5180；端口被占用时启动失败，不自动顺延。临时使用其他端口时执行 `pnpm dev --port 5182`。
 
-`./dev`、`./build`、`./check` 要求 PATH 里有 `node`（nvm / Homebrew 均可），找不到直接退出。node 不在 PATH 里时，用 `NODE_BIN` 指定它的路径。
+本地运行要求 PATH 里有 Node.js 22 和 pnpm 12.23.0，CI 使用相同版本。
+
+```bash
+pnpm check     # 文档检查
+pnpm test      # Wiki 自动测试
+pnpm build     # 构建站点
+```
 
 ## 课程
 
