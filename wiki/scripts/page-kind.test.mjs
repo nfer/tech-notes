@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { createRequire } from 'node:module'
 import { setTimeout as delay } from 'node:timers/promises'
+import { availablePort } from './test-port.mjs'
 import { build } from 'vitepress'
 import { readSidebar } from '../docs/.vitepress/navigation.mjs'
 
@@ -97,7 +98,7 @@ test('changing kind updates live navigation through the existing reload path', a
   const { startDevServer } = await import('./dev-server.mjs')
   const { root } = await fixture(t)
   await writeFile(join(root, 'sample/a.md'), page('Primary', 'note'))
-  const app = await startDevServer(root, { host: '127.0.0.1', port: 0, strictPort: true }, { debounceMs: 40 })
+  const app = await startDevServer(root, { host: '127.0.0.1', port: await availablePort(), strictPort: true }, { debounceMs: 40 })
   t.after(() => app.close())
   const port = app.server.httpServer.address().port
   const url = `http://127.0.0.1:${port}/fixture/@siteData`

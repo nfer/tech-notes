@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rename, rm } from 'node:fs/promise
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { availablePort } from './test-port.mjs'
 
 const navigationUrl = new URL('../docs/.vitepress/navigation.mjs', import.meta.url)
 
@@ -25,7 +26,7 @@ async function running(t) {
   const config = `import { readSidebar } from ${JSON.stringify(navigationUrl.href)}\nexport default { base: '/fixture/', themeConfig: { sidebar: readSidebar(${JSON.stringify(root)}) } }\n`
   await writeFile(join(root, '.vitepress/config.mjs'), config)
   let reloads = 0
-  const app = await startDevServer(root, { host: '127.0.0.1', port: 0, strictPort: true }, {
+  const app = await startDevServer(root, { host: '127.0.0.1', port: await availablePort(), strictPort: true }, {
     debounceMs: 40,
     onReload: () => { reloads += 1 },
   })
