@@ -1,5 +1,6 @@
 ---
 title: JWT 字段与声明
+kind: glossary
 order: 3
 glossary: false
 ---

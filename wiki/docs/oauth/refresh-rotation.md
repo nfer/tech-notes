@@ -1,5 +1,6 @@
 ---
 title: 刷新令牌轮换需要协调并发刷新
+kind: note
 order: 5
 ---
 

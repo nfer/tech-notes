@@ -1,5 +1,6 @@
 ---
 title: 退出登录不等于所有访问令牌立即失效
+kind: note
 order: 7
 ---
 

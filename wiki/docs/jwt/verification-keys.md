@@ -1,5 +1,6 @@
 ---
 title: 验签公钥与密钥轮换
+kind: extension
 order: 6
 ---
 

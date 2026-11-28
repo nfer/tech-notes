@@ -1,5 +1,6 @@
 ---
 title: JWT 三段结构
+kind: note
 order: 1
 description: header、payload、signature 三段的内容，签名输入与 HMAC-SHA256
 tags: [jwt, jws, base64url, hmac]

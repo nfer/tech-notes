@@ -1,5 +1,6 @@
 ---
 title: CLI 可以借助浏览器完成授权
+kind: note
 order: 4
 ---
 

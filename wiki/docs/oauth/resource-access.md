@@ -1,5 +1,6 @@
 ---
 title: 令牌有效与业务权限是两个判断
+kind: note
 order: 3
 ---
 

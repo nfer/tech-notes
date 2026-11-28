@@ -1,5 +1,6 @@
 ---
 title: 机器身份使用分配给应用的权限
+kind: note
 order: 8
 ---
 

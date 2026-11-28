@@ -1,6 +1,7 @@
 ---
 title: header 与签名算法
-order: 2
+kind: extension
+order: 4
 description: 第一段装什么、alg 为什么必须由服务端白名单判断
 tags: [jwt, jws, header, alg]
 updated: 2026-11-26

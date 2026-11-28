@@ -1,5 +1,6 @@
 ---
 title: 代表用户执行需要可验证的用户授权
+kind: note
 order: 9
 ---
 

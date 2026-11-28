@@ -1,5 +1,6 @@
 ---
 title: OAuth 流程与凭证
+kind: glossary
 order: 4
 glossary: false
 ---

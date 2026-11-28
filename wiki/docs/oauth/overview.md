@@ -1,5 +1,6 @@
 ---
 title: 认证确认身份，授权决定访问许可
+kind: note
 order: 1
 ---
 

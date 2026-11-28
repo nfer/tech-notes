@@ -1,5 +1,6 @@
 ---
 title: Web 与安全术语
+kind: glossary
 order: 2
 glossary: false
 ---

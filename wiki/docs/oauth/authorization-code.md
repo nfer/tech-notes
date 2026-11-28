@@ -1,5 +1,6 @@
 ---
 title: 授权码兑换令牌，PKCE 绑定授权与兑换
+kind: note
 order: 2
 ---
 

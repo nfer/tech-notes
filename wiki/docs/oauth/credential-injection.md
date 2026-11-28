@@ -1,5 +1,6 @@
 ---
 title: 凭证来源必须与执行身份一致
+kind: note
 order: 10
 ---
 

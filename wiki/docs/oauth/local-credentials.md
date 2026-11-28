@@ -1,5 +1,6 @@
 ---
 title: 本地凭证按身份与目标环境隔离
+kind: note
 order: 6
 ---
 
