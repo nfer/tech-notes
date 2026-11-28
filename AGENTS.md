@@ -148,7 +148,9 @@
 
 ## 页面格式
 
-front-matter 必填 `title`，排序用 `order`；`description`、`tags`、`updated` 可选。
+front-matter 必填 `title`，知识正文填写 `kind`，排序用 `order`；`description`、`tags`、`updated` 可选。
+
+`kind` 区分文档用途：`note` 为主线笔记，`extension` 为扩展知识，`glossary` 为术语定义。首页、主题 `index.md` 和使用说明不填写 `kind`。扩展知识遵循与主线相同的写作和验证要求；类型不表示审核或完成状态。类型标识由页面模板生成，不写进正文或标题；主题首页分别列主线、扩展和术语入口。`glossary: false` 只关闭术语提示。
 
 普通笔记先给一句话结论，再展开正文。配套实验 → 常见误区 → 自测为建议顺序，可按内容调整或省略。术语汇编按术语小节组织，不要求开头写结论。
 
