@@ -1,19 +1,24 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, cp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, dirname } from 'node:path'
+import { createRequire } from 'node:module'
 import { setTimeout as delay } from 'node:timers/promises'
 import { build } from 'vitepress'
 import { readSidebar } from '../docs/.vitepress/navigation.mjs'
 
 const kindUrl = new URL('../docs/.vitepress/page-kind.mjs', import.meta.url)
 const navigationUrl = new URL('../docs/.vitepress/navigation.mjs', import.meta.url)
-const themeUrl = new URL('../docs/.vitepress/theme/index.ts', import.meta.url)
+const themeUrl = new URL('../docs/.vitepress/theme/', import.meta.url)
+const require = createRequire(import.meta.url)
+const dependencyRoot = dirname(dirname(require.resolve('vitepress/package.json')))
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'wiki-kind-'))
   t.after(() => rm(root, { recursive: true, force: true }))
+  // 临时目录只链接已安装的构建依赖，不复制正式文档或样例。
+  await symlink(dependencyRoot, join(root, 'node_modules'), 'dir')
   await mkdir(join(root, '.vitepress/theme'), { recursive: true })
   await mkdir(join(root, 'sample'))
   await writeFile(join(root, 'index.md'), '# Fixture home\n')
@@ -21,7 +26,8 @@ async function fixture(t) {
   await writeFile(join(root, 'sample/index.md'), '---\ntitle: Sample topic\n---\n\n# Sample topic\n')
   const config = `import { readSidebar } from ${JSON.stringify(navigationUrl.href)}\nimport { pageKindPlugin } from ${JSON.stringify(kindUrl.href)}\nexport default { base: '/fixture/', markdown: { config: (md) => md.use(pageKindPlugin) }, themeConfig: { sidebar: readSidebar(${JSON.stringify(root)}) } }\n`
   await writeFile(join(root, '.vitepress/config.mjs'), config)
-  await writeFile(join(root, '.vitepress/theme/index.ts'), `export { default } from ${JSON.stringify(themeUrl.pathname)}\n`)
+  await cp(themeUrl, join(root, '.vitepress/theme'), { recursive: true })
+  await cp(kindUrl, join(root, '.vitepress/page-kind.mjs'))
   return { root, config }
 }
 
