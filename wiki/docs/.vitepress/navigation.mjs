@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { getPageKind, sidebarTitle } from './page-kind.mjs'
 
 /** 从 front-matter 的 title/order 取元数据，没有就退回一级标题、文件名 */
-function readMeta(file) {
+function readMeta(file, relativePath) {
   const raw = readFileSync(file, 'utf8')
   const frontMatter = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)
   const title = frontMatter?.[1]
@@ -11,9 +12,11 @@ function readMeta(file) {
     .replace(/^['"]|['"]$/g, '')
   const order = Number(frontMatter?.[1].match(/^order:\s*(\d+)$/m)?.[1] ?? Number.NaN)
   const heading = raw.match(/^#\s+(.+)$/m)?.[1]?.trim()
+  const kind = frontMatter?.[1].match(/^kind:\s*(.*)$/m)?.[1]?.trim().replace(/^['"]|['"]$/g, '')
   return {
     title: title || heading || file.split('/').pop().replace(/\.md$/, ''),
     order: Number.isFinite(order) ? order : Number.MAX_SAFE_INTEGER,
+    kind: getPageKind({ kind }, relativePath),
   }
 }
 
@@ -21,7 +24,7 @@ function readMeta(file) {
 function topicMeta(docsRoot, dir) {
   const indexFile = resolve(docsRoot, dir, 'index.md')
   if (!existsSync(indexFile)) return { title: dir, order: Number.MAX_SAFE_INTEGER }
-  const meta = readMeta(indexFile)
+  const meta = readMeta(indexFile, `${dir}/index.md`)
   return { title: meta.title, order: meta.order }
 }
 
@@ -32,9 +35,9 @@ function section(docsRoot, dir) {
   return files
     .map((file) => {
       const name = file.replace(/\.md$/, '')
-      const meta = readMeta(resolve(abs, file))
+      const meta = readMeta(resolve(abs, file), `${dir}/${file}`)
       return {
-        text: meta.title,
+        text: sidebarTitle(meta.title, meta.kind),
         link: file === 'index.md' ? `/${dir}/` : `/${dir}/${name}`,
         order: file === 'index.md' ? -1 : meta.order,
       }

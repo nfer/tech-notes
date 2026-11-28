@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 import { fileURLToPath } from 'node:url'
 import { glossaryPlugin } from './glossary-plugin.mjs'
 import { readSidebar } from './navigation.mjs'
+import { pageKindPlugin } from './page-kind.mjs'
 
 const docsRoot = fileURLToPath(new URL('..', import.meta.url))
 
@@ -64,7 +65,7 @@ export default defineConfig({
   description: '边学边记，按主题沉淀',
   lastUpdated: true,
   markdown: {
-    config: (md) => md.use(glossaryPlugin, { docsRoot, base }),
+    config: (md) => md.use(pageKindPlugin).use(glossaryPlugin, { docsRoot, base }),
   },
   themeConfig: {
     nav: [

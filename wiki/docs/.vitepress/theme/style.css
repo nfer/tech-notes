@@ -28,3 +28,33 @@
 }
 
 .glossary-tooltip p { margin: 4px 0 0; }
+
+.document-kind-row {
+  margin-bottom: 12px;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.document-kind-extension {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.document-kind-icon,
+.sidebar-kind-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--vp-c-brand-1);
+}
+
+.sidebar-kind-icon {
+  margin-left: 4px;
+  vertical-align: -3px;
+}
+
+.sidebar-kind-icon svg {
+  width: 14px;
+  height: 14px;
+}
