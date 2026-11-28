@@ -1,6 +1,6 @@
-# Lesson 2：真实服务端 —— 验签之后的四道关
+# JWT 请求校验与吊销实验
 
-L1 里 `verifySignature` 只做了第 1 关。真实服务端的鉴权是五关：
+结构与签名实验中的 `verifySignature` 只做了第 1 关。真实服务端的鉴权是五关：
 
 | # | 关卡 | 不做的后果 | 代码位置 |
 | --- | --- | --- | --- |
@@ -30,10 +30,10 @@ L1 里 `verifySignature` 只做了第 1 关。真实服务端的鉴权是五关�
 
 ```bash
 # 终端 1：起服务
-node l2/server.mjs
+node verification/server.mjs
 
-# 终端 2：把 15 个场景跑一遍（登录、401/403、篡改、alg=none、错 aud、过期、登出、角色快照）
-node l2/test.mjs
+# 终端 2：运行 15 项检查（脚本会自行启动并关闭独立服务）
+node verification/test.mjs
 ```
 
 手工玩一下：
@@ -50,7 +50,7 @@ curl -si http://127.0.0.1:8787/me            # 不带 token，看 401 + WWW-Auth
 
 ## 吊销方案
 
-三种方案的代价对比见 Wiki：[登录语义与吊销](../../wiki/docs/jwt/login-semantics.md)。
+三种方案的代价对比见 Wiki：[登录语义与吊销](../../../wiki/docs/jwt/login-semantics.md)。
 
 注意：本 demo 的黑名单放内存，进程一重启就没了；生产要放 Redis，并设置 TTL = token 剩余寿命。
 

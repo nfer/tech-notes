@@ -1,11 +1,12 @@
 # 技术笔记
 
-按主题整理：概念、结论和坑记在 Wiki 里，每个主题的实验代码单独一个目录。
+概念、结论和常见误区记在 Wiki 中，配套实验集中在 `lab/`，按主题组织。
 
 ## 阅读入口
 
 - [Wiki](wiki/docs/index.md)：按主题查阅概念、结论和常见误区。
-- [JWT 实验课](jwt-lab/README.md)：课程安排、实验步骤和课后问题。
+- [OAuth 2.0](wiki/docs/oauth/index.md)：授权流程、CLI 登录、凭证管理与云端调用的阅读安排。
+- [配套实验](lab/README.md)：按 Wiki 主题查找实验步骤与代码。
 - [Wiki 使用说明](wiki/docs/guide.md)：新增主题、页面配置和术语维护。
 
 ## 运行实验
@@ -13,8 +14,8 @@
 实验使用 Node.js，在仓库根目录执行：
 
 ```bash
-cd jwt-lab
-node l1/01-anatomy.mjs
+cd lab/jwt
+node structure/01-anatomy.mjs
 ```
 
 ## 本地运行与维护

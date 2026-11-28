@@ -65,8 +65,8 @@ JWT 标准预先定义了七个声明名称，称为注册名，不同系统按�
 ## 配套实验
 
 ```bash
-cd jwt-lab
-node l2/test.mjs
+cd lab/jwt
+node verification/test.mjs
 ```
 
 覆盖了签名被篡改、`alg=none`、`aud` 不符、已过期四种拒绝路径，以及它们各自返回的错误码。

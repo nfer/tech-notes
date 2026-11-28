@@ -74,8 +74,8 @@ const token = `${input}.${signature}`
 ## 配套实验
 
 ```bash
-cd jwt-lab
-node l1/01-anatomy.mjs   # 打印三段、签名输入、正确/错误 secret 的验签结果
+cd lab/jwt
+node structure/01-anatomy.mjs   # 打印三段、签名输入、正确/错误 secret 的验签结果
 ```
 
 ## 常见误区

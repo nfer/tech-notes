@@ -46,7 +46,7 @@ const now = Math.floor(Date.now() / 1000)
 
 每张票都有独立的 `jti` 和 `exp`，所以登录两次就是两张互不相干的票，不存在「后一次覆盖前一次」。
 
-配套实验 `jwt-lab/l2/sessions.mjs` 跑出来的事实：
+配套实验 `lab/jwt/verification/sessions.mjs` 跑出来的事实：
 
 | 现象 | 结果 |
 | --- | --- |

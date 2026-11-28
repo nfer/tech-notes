@@ -8,7 +8,7 @@
 | --- | --- |
 | `wiki/` | 个人 Wiki（VitePress），概念、结论、坑 |
 | `wiki/docs/<主题>/` | 按主题组织的笔记 |
-| `jwt-lab/` | JWT 课程实验代码，按课次分 `l1/`、`l2/` |
+| `lab/` | 配套实验，按主题分 `jwt/`、`oauth/`，主题内按实验内容组织 |
 
 概念只写在 Wiki；课程 README 只写实验步骤，并链接过去。
 
@@ -72,8 +72,8 @@
 
 需要指向仓库里真实的实验时，只允许两种写法：
 
-- 写进「配套实验」节，例如「配套实验 `jwt-lab/l2/sessions.mjs` 跑出来的事实：」；
-- 或在句末用括号注明出处，例如「（对应实验 `jwt-lab/l2/server.mjs`）」。
+- 写进「配套实验」节，例如「配套实验 `lab/jwt/verification/sessions.mjs` 跑出来的事实：」；
+- 或在句末用括号注明出处，例如「（对应实验 `lab/jwt/verification/server.mjs`）」。
 
 例外：`guide.md`（使用说明）本身就在教读者改配置，可以直接写文件名。
 
