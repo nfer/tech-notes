@@ -45,7 +45,7 @@ test('kind distinguishes purpose from tooltip settings and excludes utility page
   assert.throws(() => getPageKind({ kind: 'unknown' }, 'sample/a.md'), /Unsupported document kind/)
 })
 
-test('sidebar marks extensions and definitions without changing page titles or links', async (t) => {
+test('sidebar identifies extensions with an accessible icon and leaves definitions unbadged', async (t) => {
   const { root } = await fixture(t)
   await writeFile(join(root, 'sample/a.md'), page('Primary', 'note', 1))
   await writeFile(join(root, 'sample/b.md'), page('Mechanism', 'extension', 2))
@@ -54,14 +54,14 @@ test('sidebar marks extensions and definitions without changing page titles or l
   assert.equal(items[0].text, 'Sample topic')
   assert.equal(items[1].text, 'Primary')
   assert.match(items[2].text, /Mechanism/)
-  assert.match(items[2].text, /扩展知识/)
-  assert.match(items[3].text, /Definitions/)
-  assert.match(items[3].text, /术语定义/)
+  assert.match(items[2].text, /aria-label="扩展知识"/)
+  assert.match(items[2].text, /<svg/)
+  assert.equal(items[3].text, 'Definitions')
   assert.deepEqual(items.map((item) => item.link), ['/sample/', '/sample/a', '/sample/b', '/sample/c'])
   assert.match(await readFile(join(root, 'sample/b.md'), 'utf8'), /^title: Mechanism$/m)
 })
 
-test('built pages contain visible type labels while utilities and headings stay separate', async (t) => {
+test('built pages identify notes and extensions while definitions and utilities remain unbadged', async (t) => {
   const { root } = await fixture(t)
   await writeFile(join(root, 'sample/a.md'), page('Primary', 'note', 1))
   await writeFile(join(root, 'sample/b.md'), page('Mechanism', 'extension', 2))
@@ -70,7 +70,14 @@ test('built pages contain visible type labels while utilities and headings stay 
   const dir = join(root, '.vitepress/dist')
   for (const [name, kind, label, title] of [['a', 'note', '主线笔记', 'Primary'], ['b', 'extension', '扩展知识', 'Mechanism'], ['c', 'glossary', '术语定义', 'Definitions']]) {
     const html = await readFile(join(dir, `sample/${name}.html`), 'utf8')
-    assert.match(html, new RegExp(`data-doc-kind="${kind}"[^>]*>${label}<`))
+    if (kind === 'glossary') {
+      assert.doesNotMatch(html, /data-doc-kind=/)
+    } else if (kind === 'extension') {
+      assert.match(html, /data-doc-kind="extension"/)
+      assert.match(html, /aria-label="扩展知识"[^>]*>[\s\S]*?<svg/)
+    } else {
+      assert.match(html, new RegExp(`data-doc-kind="${kind}"[^>]*>${label}<`))
+    }
     assert.match(html, new RegExp(`<h1[^>]*>${title}\\s*<a`))
     assert.match(html, new RegExp(`<title>${title}`))
   }
