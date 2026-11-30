@@ -1,7 +1,7 @@
 ---
 title: 验签公钥与密钥轮换
 kind: extension
-order: 7
+order: 8
 ---
 
 # 验签公钥与密钥轮换

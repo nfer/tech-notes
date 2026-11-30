@@ -1,7 +1,7 @@
 ---
 title: claims 与校验
 kind: extension
-order: 6
+order: 7
 description: claim 是什么、七个注册名，以及服务端按什么顺序校验它们
 tags: [jwt, claims, rfc7519]
 updated: 2026-11-26
