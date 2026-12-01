@@ -50,7 +50,7 @@ curl -si http://127.0.0.1:8787/me            # 不带 token，看 401 + WWW-Auth
 
 ## 吊销方案
 
-三种方案的代价对比见 Wiki：[登录语义与吊销](../../../wiki/docs/jwt/login-semantics.md)。
+单枚令牌吊销、主体版本号与权限快照的区别见 Wiki：[JWT 使用边界](../../../wiki/docs/jwt/usage-boundaries.md)。
 
 注意：本 demo 的黑名单放内存，进程一重启就没了；生产要放 Redis，并设置 TTL = token 剩余寿命。
 
