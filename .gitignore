@@ -38,3 +38,6 @@ wiki/docs/.vitepress/dist/
 
 # ---- pnpm 本地缓存 ----
 .pnpm-store/
+
+# ---- 用户本地配置 ----
+/.local/
