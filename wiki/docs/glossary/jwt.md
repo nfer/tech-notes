@@ -21,7 +21,9 @@ JWT 声明是签发方写入令牌的一项信息，由名称和值组成，英�
 
 ## 注册声明 {#registered-claim}
 
-注册声明是已在 JWT 声明注册表中登记名称和含义的声明。RFC 7519 定义了 iss、sub、aud、exp、nbf、iat 和 jti，其他标准也可登记新的声明。注册不代表所有用途都必须使用，具体用途可以另行规定必填要求。
+注册声明是已在 JWT 声明注册表中登记名称和含义的声明。注册不代表所有用途都必须使用，具体用途可以另行规定必填要求。
+
+[RFC 7519 §4.1](https://www.rfc-editor.org/rfc/rfc7519.html#section-4.1) 定义了 `iss`、`sub`、`aud`、`exp`、`nbf`、`iat` 和 `jti`，其他标准也可登记新的声明。
 
 ## alg {#alg}
 
