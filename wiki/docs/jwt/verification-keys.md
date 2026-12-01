@@ -1,7 +1,7 @@
 ---
 title: 验签公钥与密钥轮换
 kind: extension
-order: 8
+order: 6
 description: 可信公钥来源、JWKS 密钥选择、缓存更新与新旧密钥的验证窗口
 tags: [jwt, jws, jwks, key-rotation]
 updated: 2026-11-30

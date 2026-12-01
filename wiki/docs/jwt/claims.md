@@ -1,7 +1,7 @@
 ---
 title: claims 与校验
 kind: extension
-order: 7
+order: 5
 description: 注册声明的语义、时间边界、签发方与接收方约束，以及用途规定的校验要求
 tags: [jwt, claims, rfc7519]
 updated: 2026-11-30

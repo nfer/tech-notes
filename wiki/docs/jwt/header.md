@@ -1,7 +1,7 @@
 ---
 title: header 与签名算法
 kind: extension
-order: 6
+order: 4
 description: alg 的算法约束、typ 的类型区分与 kid 的密钥选择边界
 tags: [jwt, jws, header, alg, typ, kid]
 updated: 2026-11-30

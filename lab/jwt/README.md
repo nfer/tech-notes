@@ -1,10 +1,10 @@
 # JWT 配套实验
 
-先读 [JWT 鉴权](../../wiki/docs/jwt/index.md)，再执行对应实验。脚本使用 Node.js 内置模块，无第三方依赖。
+先读 [JWT](../../wiki/docs/jwt/index.md)，再执行对应实验。脚本使用 Node.js 内置模块，无第三方依赖。
 
 | 实验 | Wiki 文档 | 操作说明 |
 | --- | --- | --- |
-| 结构与签名 | [JWT 三段结构](../../wiki/docs/jwt/structure.md) | [实验步骤](structure/README.md) |
+| 结构与签名 | [认识 JWT](../../wiki/docs/jwt/structure.md) | [实验步骤](structure/README.md) |
 | 请求校验与吊销 | [JWT 使用边界](../../wiki/docs/jwt/usage-boundaries.md) | [实验步骤](verification/README.md) |
 | 公钥与密钥轮换 | [验签公钥与密钥轮换](../../wiki/docs/jwt/verification-keys.md) | [实验占位](verification-keys/README.md) |
 

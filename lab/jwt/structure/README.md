@@ -2,7 +2,7 @@
 
 ## 先读 Wiki
 
-概念、结论和坑都在 Wiki 里：[JWT 三段结构](../../../wiki/docs/jwt/structure.md)。本页只保留实验步骤与问题，避免两处各写一遍。
+概念、结论和坑都在 Wiki 里：[认识 JWT](../../../wiki/docs/jwt/structure.md)。本页只保留实验步骤与问题，避免两处各写一遍。
 
 ## 文件
 

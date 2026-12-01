@@ -4,7 +4,7 @@
 
 | 主题 | 文档入口 | 实验入口 |
 | --- | --- | --- |
-| JWT | [JWT 鉴权](../wiki/docs/jwt/index.md) | [JWT 实验](jwt/README.md) |
+| JWT | [JWT](../wiki/docs/jwt/index.md) | [JWT 实验](jwt/README.md) |
 | OAuth 2.0 | [OAuth 2.0](../wiki/docs/oauth/index.md) | [OAuth 实验](oauth/README.md) |
 
 ## 目录约定
