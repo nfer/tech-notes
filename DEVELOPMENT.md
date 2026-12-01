@@ -29,7 +29,7 @@ pnpm dev --port 5182
 
 新增主题、页面配置和术语维护见 [Wiki 使用说明](wiki/docs/guide.md)。
 
-实验步骤见 [JWT 实验课](jwt-lab/README.md)。
+实验步骤见 [配套实验](lab/README.md)。实验按主题组织在 `lab/<主题>/`，先读对应 Wiki，再运行代码。
 
 ## 验证改动
 

@@ -1,7 +1,7 @@
 /**
  * 手写 JWT（HS256）—— 不依赖任何第三方库，只用 node:crypto。
  * 目的：看清库到底替你做了什么，以及不做什么。
- * 生产环境请用 jose / jsonwebtoken，原因见 README 的「什么时候该用库」。
+ * 生产环境请用 jose / jsonwebtoken，原因见结构与签名实验 README 的「什么时候该用现成的库」。
  */
 import crypto from 'node:crypto';
 

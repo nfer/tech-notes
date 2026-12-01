@@ -1,5 +1,6 @@
 ---
 title: 认证与令牌术语
+kind: glossary
 order: 1
 glossary: false
 ---

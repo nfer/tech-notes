@@ -1,62 +1,10 @@
 import { defineConfig } from 'vitepress'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { glossaryPlugin } from './glossary-plugin.mjs'
+import { readSidebar } from './navigation.mjs'
+import { pageKindPlugin } from './page-kind.mjs'
 
 const docsRoot = fileURLToPath(new URL('..', import.meta.url))
-
-interface Meta {
-  title: string
-  order: number
-}
-
-/** 从 front-matter 的 title/order 取元数据，没有就退回一级标题、文件名 */
-function readMeta(file: string): Meta {
-  const raw = readFileSync(file, 'utf8')
-  const frontMatter = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  const title = frontMatter?.[1]
-    .match(/^title:\s*(.+)$/m)?.[1]
-    ?.trim()
-    .replace(/^['"]|['"]$/g, '')
-  const order = Number(frontMatter?.[1].match(/^order:\s*(\d+)$/m)?.[1] ?? Number.NaN)
-  const heading = raw.match(/^#\s+(.+)$/m)?.[1]?.trim()
-  return {
-    title: title || heading || file.split('/').pop()!.replace(/\.md$/, ''),
-    order: Number.isFinite(order) ? order : Number.MAX_SAFE_INTEGER,
-  }
-}
-
-/** 主题目录的标题与顺序都来自该目录的 index.md；没有就退回目录名 */
-function topicMeta(dir: string): { title: string; order: number } {
-  const indexFile = resolve(docsRoot, dir, 'index.md')
-  if (!existsSync(indexFile)) return { title: dir, order: Number.MAX_SAFE_INTEGER }
-  const meta = readMeta(indexFile)
-  return { title: meta.title, order: meta.order }
-}
-
-/** 一个主题目录下的所有 .md，按 order 排序，index.md 永远第一 */
-function section(dir: string) {
-  const abs = resolve(docsRoot, dir)
-  const files = readdirSync(abs).filter((file) => file.endsWith('.md'))
-  return files
-    .map((file) => {
-      const name = file.replace(/\.md$/, '')
-      const meta = readMeta(resolve(abs, file))
-      return {
-        text: meta.title,
-        link: file === 'index.md' ? `/${dir}/` : `/${dir}/${name}`,
-        order: file === 'index.md' ? -1 : meta.order,
-      }
-    })
-    .sort((a, b) => a.order - b.order || a.text.localeCompare(b.text, 'zh-CN'))
-    .map(({ text, link }) => ({ text, link }))
-}
-
-const topics = readdirSync(docsRoot, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'public')
-  .map((entry) => ({ dir: entry.name, ...topicMeta(entry.name) }))
-  .sort((a, b) => a.order - b.order || a.dir.localeCompare(b.dir))
 
 /**
  * 中文分词：MiniSearch 默认按空格切词，中文没有空格，会整段变成一个 token。
@@ -117,18 +65,14 @@ export default defineConfig({
   description: '边学边记，按主题沉淀',
   lastUpdated: true,
   markdown: {
-    config: (md) => md.use(glossaryPlugin, { docsRoot, base }),
+    config: (md) => md.use(pageKindPlugin).use(glossaryPlugin, { docsRoot, base }),
   },
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
       { text: '使用说明', link: '/guide' },
     ],
-    sidebar: topics.map((topic) => ({
-      text: topic.title,
-      collapsed: false,
-      items: section(topic.dir),
-    })),
+    sidebar: readSidebar(docsRoot),
     outline: { level: [2, 3], label: '本页目录' },
     docFooter: { prev: '上一篇', next: '下一篇' },
     lastUpdated: { text: '最后更新' },

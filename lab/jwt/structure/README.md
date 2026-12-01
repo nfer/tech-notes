@@ -1,8 +1,8 @@
-# JWT 实验课 · Lesson 1：三段结构与签名
+# JWT 结构与签名实验
 
 ## 先读 Wiki
 
-概念、结论和坑都在 Wiki 里：[JWT 三段结构](../../wiki/docs/jwt/structure.md)。本页只保留实验步骤与问题，避免两处各写一遍。
+概念、结论和坑都在 Wiki 里：[认识 JWT](../../../wiki/docs/jwt/structure.md)。本页只保留实验步骤与问题，避免两处各写一遍。
 
 ## 文件
 
@@ -17,8 +17,8 @@
 运行（`node` 需在 PATH 里）：
 
 ```bash
-cd jwt-lab
-node l1/01-anatomy.mjs
+cd lab/jwt
+node structure/01-anatomy.mjs
 ```
 
 ## 实验步骤：先预测，再运行
