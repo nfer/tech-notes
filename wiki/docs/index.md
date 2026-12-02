@@ -1,9 +1,11 @@
 ---
+title: 研语
+description: 技术原理、实践与思考
 layout: home
 
 hero:
-  name: 个人 Wiki
-  text: 边学边记，一个主题一个目录
+  name: 研语
+  text: 技术原理、实践与思考
   tagline: 先给结论，再给验证方式
   actions:
     - theme: brand
