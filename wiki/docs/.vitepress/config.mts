@@ -61,16 +61,16 @@ export default defineConfig({
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
   ],
-  title: '个人 Wiki',
-  description: '边学边记，按主题沉淀',
+  title: '研语',
+  description: '技术原理、实践与思考',
   lastUpdated: true,
   markdown: {
     config: (md) => md.use(pageKindPlugin).use(glossaryPlugin, { docsRoot, base }),
   },
   themeConfig: {
     nav: [
-      { text: '首页', link: '/' },
-      { text: '使用说明', link: '/guide' },
+      { text: '主题', link: '/topics' },
+      { text: '术语', link: '/glossary/' },
     ],
     sidebar: readSidebar(docsRoot),
     outline: { level: [2, 3], label: '本页目录' },
