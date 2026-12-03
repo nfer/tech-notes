@@ -1,0 +1,12 @@
+{
+  "name": "jwt-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test structure/*.test.mjs && node verification/test.mjs",
+    "observe": "node observe.mjs"
+  },
+  "dependencies": {
+    "jose": "6.2.19"
+  }
+}
