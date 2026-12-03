@@ -7,13 +7,6 @@ hero:
   name: 研语
   text: 技术原理、实践与思考
   tagline: 先给结论，再给验证方式
-  actions:
-    - theme: brand
-      text: 浏览主题
-      link: /topics
-    - theme: alt
-      text: 查阅术语
-      link: /glossary/
 
 features:
   - title: JWT
