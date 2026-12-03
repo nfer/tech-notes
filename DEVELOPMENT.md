@@ -33,16 +33,21 @@ pnpm dev --port 5182
 
 ## 验证改动
 
-文档改动须构建通过；修改 Wiki 代码时，还须运行自动测试：
+文档改动须构建通过：
 
 ```bash
-pnpm test
 pnpm build
 ```
 
-`pnpm test` 使用 Node 内置测试运行器执行 `wiki/scripts/*.test.mjs`。Wiki 测试应能独立运行，无需手动启动服务；课程实验不纳入此入口。
+构建处理 `wiki/docs/` 中的页面，检查 Markdown 链接的目标页面、术语定义和指向术语页的章节锚点。根目录及 `docs/` 中的 Markdown 不参与站点构建，须另行核对改动涉及的本地链接及章节锚点；外部链接及其锚点也须另行核对。
 
-构建检查 Markdown 链接的目标页面、术语定义和指向术语页的章节锚点。
+修改 Wiki 代码时，除构建外，还须运行自动测试：
+
+```bash
+pnpm test
+```
+
+`pnpm test` 使用 Node 内置测试运行器执行 `wiki/scripts/*.test.mjs`。Wiki 测试应能独立运行，无需手动启动服务；课程实验不纳入此入口。
 
 测试修改与提交要求见 [AGENTS.md](AGENTS.md#测试修改与提交)。
 
