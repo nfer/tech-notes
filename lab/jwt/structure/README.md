@@ -1,42 +1,63 @@
-# JWT 结构与签名实验
+# 认识 JWT 配套实验
 
-## 先读 Wiki
+先读 [认识 JWT](../../../wiki/docs/jwt/structure.md)，再按场景写下预测、运行代码并对照实际结果。
 
-概念、结论和坑都在 Wiki 里：[认识 JWT](../../../wiki/docs/jwt/structure.md)。本页只保留实验步骤与问题，避免两处各写一遍。
+## 准备与运行
 
-## 文件
-
-| 文件 | 作用 |
-| --- | --- |
-| `../lib/jwt.mjs` | 手写 HS256 签发/验签（零依赖，只用 `node:crypto`） |
-| `01-anatomy.mjs` | 解剖三段、打印签名输入、对比正确/错误 secret |
-| `02-tamper.mjs` | 改 payload 的 role / 改 exp，观察签名失效；对比"不验签的服务端" |
-| `03-alg-none.mjs` | 伪造 `alg:none`，打穿一个不设防的实现 |
-| `04-claims.mjs` | 签名有效但过期 / aud 不对 / 已吊销，三种"不可用" |
-
-运行（`node` 需在 PATH 里）：
+使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：
 
 ```bash
 cd lab/jwt
-node structure/01-anatomy.mjs
+pnpm install --frozen-lockfile
+pnpm run observe -- structure
 ```
 
-## 实验步骤：先预测，再运行
+脚本依次执行 13 个场景，打印操作、验证约定、实际观察和断言结果。每次运行生成独立的实验密钥，使用固定的时间声明，不启动服务或访问外部平台。
 
-**先写下预测再运行；预测和结果不一致的地方，才是需要弄明白的地方。**
+## 场景操作与预期观察
 
-1. 跑 `01-anatomy.mjs`。回答：`signature` 段是 32 字节，那它编码前是什么？为什么长度固定？
-2. 打开 `01-anatomy.mjs`，把 `expiresIn: 3600` 改成 `-10`（已过期），跑。观察 `verifySignature` 是否仍然 `ok: true`。这说明什么？
-3. 跑 `02-tamper.mjs`。然后自己加第三种篡改：把 `sub` 改成别人的用户 id，先预测结果。
-4. 跑 `03-alg-none.mjs`。然后改一下 `vulnerableVerify`，让它同时拒绝 `alg:"none"` 和接受 `alg:"HS256"`，验证伪造 token 被拦。
-5. 跑 `04-claims.mjs`。重点看第一段输出：签名合法的过期 token。
+| 场景 | 操作 | 预期观察 |
+| --- | --- | --- |
+| `decode` | 解码令牌，不提供密钥 | 三段编码、头部与声明可读；内容保护标为未检查 |
+| `authentication-code` | 手写计算 HS256 认证码，再由协议库核验 | 签名输入为前两段编码与点号；认证码为 32 字节，内容保护通过 |
+| `correct-key` | 使用正确秘密密钥核验 | 内容保护通过 |
+| `wrong-key` | 只改变验证密钥的一个字节 | 内容保护失败 |
+| `tamper-header` | 改变头部类型，保留原认证码 | 内容保护失败 |
+| `tamper-role` | 改变角色，保留原认证码 | 声明可读，内容保护失败 |
+| `tamper-exp` | 延长过期时刻，保留原认证码 | 声明可读，内容保护失败 |
+| `tamper-signature` | 翻转认证码的一个字节 | 内容保护失败 |
+| `reformat-whitespace` | 只改变声明 JSON 的空白，保留原认证码 | 声明相等，编码不同，内容保护失败 |
+| `reformat-key-order` | 只改变声明 JSON 的键顺序，保留原认证码 | 声明相等，编码不同，内容保护失败 |
+| `shared-secret-holder` | 另一持有者用同一秘密密钥为不同主体生成令牌 | 新声明可读，内容保护通过 |
+| `rsa-private-sign` | 用私钥签发，再用公钥验证 | 内容保护通过 |
+| `rsa-public-sign` | 仅用公钥尝试签发 | 签发被拒绝，没有生成签名 |
 
-## 课后问题
+所有场景的令牌接受和操作授权均标为未检查。内容保护失败的对照场景应显示“断言：通过”；实际结果不符合预期断言时，脚本以非零退出码结束。
 
-- **Q1** JWT 为什么设计成"签名 + 明文"而不是加密？加密不是更安全吗？
-- **Q2** 用户点了「退出登录」，你要让那个已经发出去的 JWT 立刻失效，怎么做？代价是什么？
-- **Q3** 微服务场景：A 服务签发、B 服务验签。B 需要拿到什么？谁该持有签名密钥？如果 B 被攻破，攻击者能干什么？
+## 自动验证
 
-## 什么时候该用现成的库
+在 `lab/jwt/` 执行：
 
-生产环境用 `jose`（推荐）或 `jsonwebtoken`，不要手写。不是签名算不对，而是库帮你处理了：算法白名单、`exp/nbf` 校验、`aud/iss` 校验、时钟偏移、`kid` 选钥、JWK/JWKS 解析、各种历史 CVE 的边界情况。手写版本的价值是让你在 `jose` 报错时知道它在报什么。
+```bash
+# 单独验证认识 JWT：15 项测试
+node --test structure/scenarios.test.mjs
+
+# 验证已实现的实验与原有请求检查：15 项测试 + 15 项请求检查
+pnpm test
+
+# 输出同一组场景的 JSON 结果
+pnpm run observe -- structure --json
+```
+
+## 文件与样例调整
+
+| 文件 | 用途 |
+| --- | --- |
+| `scenarios.mjs` | 场景操作与观察入口使用的结果断言 |
+| `scenarios.test.mjs` | 独立的行为预期、认证码与数字签名核验 |
+| `fixtures.mjs` | 测试专用的主体、角色、时间和密钥样例 |
+| `../observe.mjs` | 观察命令入口 |
+
+调整主体或角色时，向 `runStructureScenarios` 传入新的 `claims`；调整秘密密钥时传入至少 32 字节的 `secret`。时间声明由样例显式提供，过期时刻仅用于观察篡改，不执行时间有效性检查。
+
+已有 `01-anatomy.mjs` 与 `02-tamper.mjs` 的解码、正确与错误密钥、角色及过期时刻篡改预期已覆盖到新场景；两个旧脚本仍可直接执行。`03-alg-none.mjs` 和 `04-claims.mjs` 保留原入口，其算法限制及声明校验分别见 [header 与签名算法](../../../wiki/docs/jwt/header.md) 和 [claims 与校验](../../../wiki/docs/jwt/claims.md)。

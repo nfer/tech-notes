@@ -81,6 +81,16 @@ HS256 是采用 HMAC-SHA256 的消息认证算法。生成方和验证方使用�
 
 应用可以在完成用户认证后签发 JWT，并在后续请求中接收和验证它。用户认证方式、凭证传递方式、权限判断和退出策略仍由应用或上层协议规定，不能从三段结构推断这些行为。
 
+## 配套实验
+
+操作说明位于 `lab/jwt/structure/README.md`。在仓库根目录执行：
+
+```bash
+cd lab/jwt
+pnpm install --frozen-lockfile
+pnpm run observe -- structure
+```
+
 ## 常见误区
 
 - JWT 总是三段：三段是常见 JWS 紧凑形式，JWE 紧凑形式是五段。
