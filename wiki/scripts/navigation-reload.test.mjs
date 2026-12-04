@@ -71,6 +71,59 @@ test('navigation keeps metadata ordering, index first and heading fallback', asy
   }])
 })
 
+test('nested directories become ordered groups with a linked index and recursive children', async (t) => {
+  const { readSidebar } = await import(navigationUrl)
+  const root = await fixture(t)
+  await mkdir(join(root, 'first/practice/deeper'), { recursive: true })
+  await writeFile(join(root, 'first/practice/index.md'), '---\ntitle: Exercises\norder: 3\n---\n\n# Exercises\n')
+  await writeFile(join(root, 'first/practice/start.md'), '---\ntitle: Start\norder: 1\n---\n\n# Start\n')
+  await writeFile(join(root, 'first/practice/last.md'), '---\ntitle: Last\norder: 20\n---\n\n# Last\n')
+  await writeFile(join(root, 'first/practice/deeper/index.md'), '---\ntitle: More\norder: 2\n---\n\n# More\n')
+  await writeFile(join(root, 'first/practice/deeper/page.md'), '# Nested page\n')
+  assert.deepEqual(readSidebar(root)[0].items, [
+    { text: 'First topic', link: '/first/' },
+    { text: 'Alpha', link: '/first/a' },
+    { text: 'Beta', link: '/first/b' },
+    {
+      text: 'Exercises', link: '/first/practice/', collapsed: true,
+      items: [
+        { text: 'Start', link: '/first/practice/start' },
+        {
+          text: 'More', link: '/first/practice/deeper/', collapsed: true,
+          items: [{ text: 'Nested page', link: '/first/practice/deeper/page' }],
+        },
+        { text: 'Last', link: '/first/practice/last' },
+      ],
+    },
+  ])
+})
+
+test('nested directory names are fallbacks and hidden, public and empty directories are excluded', async (t) => {
+  const { readSidebar } = await import(navigationUrl)
+  const root = await fixture(t)
+  for (const directory of ['appendix', '.private', 'public', 'empty']) await mkdir(join(root, `first/${directory}`))
+  for (const directory of ['appendix', '.private', 'public']) await writeFile(join(root, `first/${directory}/page.md`), '# Extra\n')
+  assert.deepEqual(readSidebar(root)[0].items.at(-1), {
+    text: 'appendix', collapsed: true,
+    items: [{ text: 'Extra', link: '/first/appendix/page' }],
+  })
+  assert.equal(readSidebar(root)[0].items.length, 4)
+})
+
+test('nested group creation, metadata edits, page rename and removal update live navigation', async (t) => {
+  const { root, updated } = await running(t)
+  await mkdir(join(root, 'first/practice'))
+  await writeFile(join(root, 'first/practice/index.md'), '---\ntitle: Exercises\norder: 3\n---\n\n# Exercises\n')
+  await writeFile(join(root, 'first/practice/start.md'), '# Start\n')
+  await updated((groups) => groups[0].items.some((item) => item.link === '/first/practice/' && item.items?.[0]?.link === '/first/practice/start'))
+  await writeFile(join(root, 'first/practice/index.md'), '---\ntitle: Renamed exercises\norder: 0\n---\n\n# Exercises\n')
+  await updated((groups) => groups[0].items[1]?.text === 'Renamed exercises')
+  await rename(join(root, 'first/practice/start.md'), join(root, 'first/practice/renamed.md'))
+  await updated((groups) => groups[0].items[1]?.items?.[0]?.link === '/first/practice/renamed')
+  await rm(join(root, 'first/practice'), { recursive: true })
+  await updated((groups) => groups[0].items.length === 3)
+})
+
 test('adding and removing a topic updates the live navigation', async (t) => {
   const { root, updated } = await running(t)
   await mkdir(join(root, 'second'))
