@@ -1,11 +1,11 @@
 ---
-title: 认识 JWT 实验
+title: 认识 JWT
 kind: extension
-order: 7
+order: 1
 description: 从生成令牌开始，逐步解码、验签和篡改，对照代码与实际输出
 ---
 
-# 认识 JWT 实验
+# 认识 JWT
 
 解码可以读取声明，验签可以发现受到保护的内容是否改变；生成匹配的认证码或数字签名，需要相应的密钥。
 

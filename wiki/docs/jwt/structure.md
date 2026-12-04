@@ -83,6 +83,8 @@ HS256 是采用 HMAC-SHA256 的消息认证算法。生成方和验证方使用�
 
 ## 配套实验
 
+实验安排见 [认识 JWT 配套实验](/jwt/lab/structure)。
+
 操作说明位于 `lab/jwt/structure/README.md`。在仓库根目录执行：
 
 ```bash

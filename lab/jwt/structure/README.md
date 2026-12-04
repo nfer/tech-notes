@@ -1,6 +1,6 @@
 # 认识 JWT 配套实验
 
-概念见 [认识 JWT](../../../wiki/docs/jwt/structure.md)，代码、逐步操作与输出解释见 [认识 JWT 实验](../../../wiki/docs/jwt/structure-lab.md)。
+概念见 [认识 JWT](../../../wiki/docs/jwt/structure.md)，代码、逐步操作与输出解释见 [认识 JWT 实验](../../../wiki/docs/jwt/lab/structure.md)。
 
 ## 准备
 

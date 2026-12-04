@@ -1,6 +1,6 @@
 # JWT 配套实验
 
-先读 [JWT](../../wiki/docs/jwt/index.md)，再执行对应实验。
+先读 [JWT](../../wiki/docs/jwt/index.md)，再从 [配套实验](../../wiki/docs/jwt/lab/index.md) 进入对应操作。
 
 | 实验 | Wiki 文档 | 操作说明 |
 | --- | --- | --- |
