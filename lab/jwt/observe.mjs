@@ -4,11 +4,6 @@ const groups = new Map([
   ['structure', { title: '认识 JWT', run: runStructureScenarios, check: assertStructureScenarios }],
 ]);
 
-function status(value) {
-  if (value === null) return '未检查';
-  return value ? '通过' : '失败';
-}
-
 try {
   // pnpm 的参数分隔符可以原样转交给脚本。
   const args = process.argv.slice(2).filter((arg) => arg !== '--');
@@ -27,15 +22,11 @@ try {
   } else {
     console.log(group.title);
     for (const entry of report) {
-      console.log(`\n[${entry.id}] ${entry.title}`);
-      console.log(`操作：${entry.change}`);
-      console.log(`约定：${entry.policy}`);
-      console.log(`解码：${status(entry.observed.decoded)}；内容保护：${status(entry.observed.protected)}；令牌接受：${status(entry.observed.accepted)}；操作授权：${status(entry.observed.allowed)}`);
-      const { decoded, protected: protection, accepted, allowed, ...details } = entry.observed;
-      if (Object.keys(details).length) console.log('实际观察：', JSON.stringify(details, null, 2));
-      console.log('断言：通过');
+      const protection = entry.observed.protected === null ? '未检查' : entry.observed.protected ? '通过' : '失败';
+      console.log(`${entry.title}：内容保护${protection}；结果符合预期`);
     }
-    console.log(`\n${report.length} 个场景的断言全部通过。`);
+    console.log(`${report.length} 个场景的断言全部通过。`);
+    console.log('分步操作：node structure/walkthrough.mjs issue（其余步骤见实验详解）');
   }
 } catch (error) {
   console.error(error.message);
