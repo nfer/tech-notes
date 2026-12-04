@@ -23,27 +23,43 @@ function readMeta(file, relativePath) {
 /** 主题目录的标题与顺序都来自该目录的 index.md；没有就退回目录名 */
 function topicMeta(docsRoot, dir) {
   const indexFile = resolve(docsRoot, dir, 'index.md')
-  if (!existsSync(indexFile)) return { title: dir, order: Number.MAX_SAFE_INTEGER }
+  if (!existsSync(indexFile)) return { title: dir.split('/').at(-1), order: Number.MAX_SAFE_INTEGER }
   const meta = readMeta(indexFile, `${dir}/index.md`)
   return { title: meta.title, order: meta.order }
 }
 
-/** 一个主题目录下的所有 .md，按 order 排序，index.md 永远第一 */
-function section(docsRoot, dir) {
+/** 目录中的页面和子目录按 order 排序；子目录首页作为分组链接。 */
+function section(docsRoot, dir, includeIndex = true) {
   const abs = resolve(docsRoot, dir)
-  const files = readdirSync(abs).filter((file) => file.endsWith('.md'))
-  return files
-    .map((file) => {
+  return readdirSync(abs, { withFileTypes: true })
+    .flatMap((entry) => {
+      const file = entry.name
+      if (entry.isDirectory()) {
+        if (file.startsWith('.') || file === 'public') return []
+        const path = `${dir}/${file}`
+        const meta = topicMeta(docsRoot, path)
+        const items = section(docsRoot, path, false)
+        const hasIndex = existsSync(resolve(docsRoot, path, 'index.md'))
+        if (!items.length && !hasIndex) return []
+        return [{
+          text: meta.title,
+          ...(hasIndex ? { link: `/${path}/` } : {}),
+          collapsed: true,
+          items,
+          order: meta.order,
+        }]
+      }
+      if (!file.endsWith('.md') || (file === 'index.md' && !includeIndex)) return []
       const name = file.replace(/\.md$/, '')
       const meta = readMeta(resolve(abs, file), `${dir}/${file}`)
-      return {
+      return [{
         text: sidebarTitle(meta.title, meta.kind),
         link: file === 'index.md' ? `/${dir}/` : `/${dir}/${name}`,
         order: file === 'index.md' ? -1 : meta.order,
-      }
+      }]
     })
     .sort((a, b) => a.order - b.order || a.text.localeCompare(b.text, 'zh-CN'))
-    .map(({ text, link }) => ({ text, link }))
+    .map(({ order, ...item }) => item)
 }
 
 export function readSidebar(docsRoot) {

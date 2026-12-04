@@ -17,7 +17,7 @@ export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs 
 
   function schedule(event, file) {
     const parts = relative(docsRoot, file).split(sep)
-    if (parts.some((part) => part.startsWith('.')) || parts[0] === 'public' || parts.length > 2) return
+    if (parts.some((part) => part.startsWith('.')) || parts.includes('public')) return
     if (!['add', 'unlink', 'addDir', 'unlinkDir', 'change'].includes(event)) return
     if (event === 'change' && !file.endsWith('.md')) return
     clearTimeout(timer)
