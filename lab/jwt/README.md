@@ -18,7 +18,7 @@ pnpm install --frozen-lockfile
 pnpm test
 ```
 
-认识 JWT 的六个操作命令见 [实验步骤](structure/README.md)。`pnpm test` 执行原有 15 项请求检查。依赖由当前目录的锁文件确定。
+认识 JWT 的八个操作命令见 [实验步骤](structure/README.md)。`pnpm test` 执行原有 15 项请求检查。依赖由当前目录的锁文件确定。
 
 原有会话演示仍可在 `lab/jwt/` 执行：
 
@@ -32,7 +32,7 @@ node verification/sessions.mjs
 
 ```text
 lib/                  原有签发、解码与校验的共用代码
-structure/            认识 JWT 的六个独立操作脚本
+structure/            认识 JWT 的八个独立操作脚本
 verification/         既有 HTTP 请求校验与令牌吊销演示
 verification-keys/    公钥与密钥轮换实验占位
 package.json          JWT 实验命令与依赖

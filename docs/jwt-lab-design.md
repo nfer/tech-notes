@@ -193,7 +193,7 @@ Node.js 22 与 pnpm 12.23.0 沿用[开发说明](../DEVELOPMENT.md#环境准备)
 
 | 已有内容 | 处理方案 |
 | --- | --- |
-| [结构实验](../lab/jwt/structure/README.md) | 六个独立脚本分别展示生成、解码、验签、角色修改、JSON 排版和密钥能力；旧脚本已移除 |
+| [结构实验](../lab/jwt/structure/README.md) | 八个独立脚本分别展示生成、解码、不同密钥验签、声明修改、JSON 空白、JSON 键顺序、共享密钥重新签发和公私钥能力；旧脚本已移除 |
 | [请求校验与吊销实验](../lab/jwt/verification/README.md)中的 `server.mjs`、`test.mjs` | 在替代场景完成前保持可运行；原有 15 项检查继续作为回归入口，不靠删除它们消除失败 |
 | `verification/sessions.mjs` | 保留现有脚本，不扩展密码、设备会话或 OAuth 实验；新 JWT 主入口使用直接签发的独立令牌验证新旧凭证关系 |
 | [公钥实验占位](../lab/jwt/verification-keys/README.md) | 实现第六组后补齐操作步骤；实现前不写虚假的运行命令 |
