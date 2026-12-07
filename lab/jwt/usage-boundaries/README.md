@@ -7,8 +7,6 @@ description: 观察有效令牌、业务权限与验证状态的关系
 
 # 使用边界
 
-对应笔记见 [使用边界](/jwt/usage-boundaries.html)。
-
 ## 准备工作
 
 使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：

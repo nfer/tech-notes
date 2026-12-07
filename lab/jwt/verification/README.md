@@ -7,8 +7,6 @@ description: 对比签发依据、解码、验签与整体验证
 
 # 签发与验证
 
-对应笔记见 [签发与验证](/jwt/verification.html)。
-
 ## 准备工作
 
 使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：

@@ -7,8 +7,6 @@ description: 观察时间、接收方、主体和令牌标识的校验结果
 
 # claims 与校验
 
-对应笔记见 [claims 与校验](/jwt/claims.html)。
-
 ## 准备工作
 
 使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：

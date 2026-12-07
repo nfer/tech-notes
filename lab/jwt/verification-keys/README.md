@@ -7,8 +7,6 @@ description: 观察可信公钥、缓存更新及新旧密钥验证窗口
 
 # 验签公钥与密钥轮换
 
-对应笔记见 [验签公钥与密钥轮换](/jwt/verification-keys.html)。
-
 ## 准备工作
 
 使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：

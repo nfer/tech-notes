@@ -7,8 +7,6 @@ description: 观察允许算法、令牌类型及可信密钥选择
 
 # header 与签名算法
 
-对应笔记见 [header 与签名算法](/jwt/header.html)。
-
 ## 准备工作
 
 使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：
