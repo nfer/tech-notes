@@ -31,6 +31,15 @@ pnpm dev --port 5182
 
 实验步骤见 [配套实验](lab/README.md)。实验按主题组织在 `lab/<主题>/`，先读对应 Wiki，再运行代码。
 
+实验 README 使用统一骨架：一级标题后先写 `准备工作`，再按连续的 `实验一：...`、`实验二：...` 组织实验；每个实验包含运行命令、输出示例和结果解释。检查 JWT 实验 README：
+
+```bash
+cd wiki
+pnpm check:lab-readmes
+```
+
+检查器默认扫描 `lab/jwt/*/README.md`，验证章节顺序、实验编号、命令引用和输出说明。新的实验主题完成同一骨架后，可将主题目录作为参数传给 `scripts/check-lab-readmes.mjs`；占位 README 不要求套用该骨架。
+
 ## 验证改动
 
 文档改动须构建通过：
