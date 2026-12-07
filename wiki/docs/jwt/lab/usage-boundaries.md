@@ -7,7 +7,7 @@ description: 使用边界的配套实验验证目标
 
 # 使用边界
 
-实验依据为 [使用边界](/jwt/usage-boundaries)。
+实验依据为 [使用边界](/jwt/usage-boundaries.html)。
 
 ## 配套实验
 

@@ -7,7 +7,7 @@ description: 验签公钥与密钥轮换的配套实验验证目标
 
 # 验签公钥与密钥轮换
 
-实验依据为 [验签公钥与密钥轮换](/jwt/verification-keys)。
+实验依据为 [验签公钥与密钥轮换](/jwt/verification-keys.html)。
 
 ## 配套实验
 

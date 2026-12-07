@@ -7,7 +7,7 @@ description: 签发与验证的配套实验验证目标
 
 # 签发与验证
 
-实验依据为 [签发与验证](/jwt/verification)。
+实验依据为 [签发与验证](/jwt/verification.html)。
 
 ## 配套实验
 

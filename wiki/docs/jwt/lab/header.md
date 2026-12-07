@@ -7,7 +7,7 @@ description: header 与签名算法的配套实验验证目标
 
 # header 与签名算法
 
-实验依据为 [header 与签名算法](/jwt/header)。
+实验依据为 [header 与签名算法](/jwt/header.html)。
 
 ## 配套实验
 

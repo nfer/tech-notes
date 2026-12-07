@@ -7,7 +7,7 @@ description: claims 与校验的配套实验验证目标
 
 # claims 与校验
 
-实验依据为 [claims 与校验](/jwt/claims)。
+实验依据为 [claims 与校验](/jwt/claims.html)。
 
 ## 配套实验
 
