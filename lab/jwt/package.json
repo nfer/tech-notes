@@ -3,8 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node verification/test.mjs",
-    "observe": "node observe.mjs"
+    "test": "node verification/test.mjs"
   },
   "dependencies": {
     "jose": "6.2.19"
