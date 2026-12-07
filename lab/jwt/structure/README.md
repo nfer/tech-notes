@@ -24,15 +24,9 @@ pnpm install --frozen-lockfile
 | 只改变 JSON 排版 | `node structure/walkthrough.mjs reformat` |
 | 比较两种密钥的能力 | `node structure/walkthrough.mjs keys` |
 
-## 自动验证与整组输出
+## 整组运行与结果检查
 
 ```bash
-# 结构实验与分步入口：29 项测试
-node --test structure/*.test.mjs
-
-# 结构测试与原有请求检查：29 项测试 + 15 项请求检查
-pnpm test
-
 # 整组场景的简短结果列表
 pnpm run observe -- structure
 
@@ -40,4 +34,4 @@ pnpm run observe -- structure
 pnpm run observe -- structure --json
 ```
 
-`walkthrough.mjs` 是分步操作代码；`scenarios.mjs` 是整组场景。各自的测试文件表达预期，测试样例位于 `fixtures.mjs`。
+分步命令和整组命令执行时会检查实验结果；结果不符合预期时，命令以非零退出码结束。

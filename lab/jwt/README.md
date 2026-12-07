@@ -19,7 +19,7 @@ pnpm run observe -- structure
 pnpm test
 ```
 
-观察命令执行认识 JWT 的 13 个场景；测试命令执行结构与分步入口的 29 项测试和原有 15 项请求检查。依赖由当前目录的锁文件确定。
+观察命令执行认识 JWT 的 13 个场景并检查结果；测试命令执行原有 15 项请求检查。依赖由当前目录的锁文件确定。
 
 原有会话演示仍可在 `lab/jwt/` 执行：
 
@@ -33,7 +33,7 @@ node verification/sessions.mjs
 
 ```text
 lib/                  原有签发、解码与校验的共用代码
-structure/            认识 JWT 分步操作、整组场景与测试
+structure/            认识 JWT 分步操作与整组场景
 verification/         既有 HTTP 请求校验与令牌吊销演示
 verification-keys/    公钥与密钥轮换实验占位
 observe.mjs           已实现实验的观察入口

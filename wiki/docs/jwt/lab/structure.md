@@ -241,10 +241,10 @@ node structure/walkthrough.mjs keys
 在 `lab/jwt/` 执行：
 
 ```bash
-node --test structure/*.test.mjs
+pnpm run observe -- structure
 ```
 
-预期 29 项测试通过，0 项失败。对照操作还应能确认：
+预期输出包含“13 个场景的断言全部通过。”，命令正常退出。对照操作还应能确认：
 
 - 不提供密钥可以读取头部和声明。
 - 正确秘密密钥验签通过，错误密钥失败。
@@ -254,6 +254,6 @@ node --test structure/*.test.mjs
 
 脚本中的断言检查实际结果是否符合预期；预期的验签失败属于实验通过。断言不符合预期或发生程序错误时，命令以非零退出码结束。
 
-找不到 `jose` 时，核对当前目录并重新执行依赖安装命令。其他结果不符时，保留完整报错、步骤名称和实际输出，运行上述测试定位失败项，不通过删除测试或放宽断言消除问题。
+找不到 `jose` 时，核对当前目录并重新执行依赖安装命令。其他结果不符时，保留完整报错、步骤名称和实际输出，重新执行对应的分步命令核对结果。
 
 整组结果列表使用 `pnpm run observe -- structure`，完整机器可读结果使用 `pnpm run observe -- structure --json`。业务授权、声明快照与凭证副本的边界见 [使用边界](/jwt/usage-boundaries)。
