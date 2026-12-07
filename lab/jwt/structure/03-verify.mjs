@@ -24,5 +24,6 @@ const wrong = await verify(token, wrongSecret);
 assert.equal(correct, true);
 assert.equal(wrong, false);
 
-console.log('正确密钥验签：' + (correct ? '通过' : '失败'));
-console.log('错误密钥验签：' + (wrong ? '通过' : '失败'));
+console.log('签发密钥：密钥 A');
+console.log('使用密钥 A 验签：' + (correct ? '通过' : '失败'));
+console.log('使用密钥 B 验签：' + (wrong ? '通过' : '失败'));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { compactVerify, errors, SignJWT } from 'jose';
 
-const claims = { sub: 'member-a', role: 'user', iat: 1800000000, exp: 1800000120 };
+const claims = { sub: 'member-a', role: 'user' };
 const secret = randomBytes(32);
 const token = await new SignJWT(claims).setProtectedHeader({ alg: 'HS256', typ: 'JWT' }).sign(secret);
 
@@ -27,13 +27,13 @@ const changedVerified = await verify(changedToken, secret);
 
 assert.equal(claims.role, 'user');
 assert.equal(decodedClaims.role, 'admin');
+assert.equal(decodedClaims.sub, claims.sub);
 assert.equal(changedToken.split('.')[2], signature);
 assert.equal(originalVerified, true);
 assert.equal(changedVerified, false);
 
-console.log('原角色：' + claims.role);
-console.log('修改后角色：' + decodedClaims.role);
-console.log('原认证码：保留');
-console.log('解码：成功');
+console.log('原载荷：' + JSON.stringify(claims));
+console.log('修改后载荷：' + JSON.stringify(decodedClaims));
+console.log('认证码：保持不变');
 console.log('原令牌验签：' + (originalVerified ? '通过' : '失败'));
 console.log('修改后令牌验签：' + (changedVerified ? '通过' : '失败'));
