@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
+    "check:lab-readmes": "node scripts/check-lab-readmes.mjs ../lab/jwt",
     "dev": "node scripts/dev-server.mjs",
     "build": "vitepress build docs",
     "preview": "vitepress preview docs"
