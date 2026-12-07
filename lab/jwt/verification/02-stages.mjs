@@ -27,5 +27,6 @@ for (const [label, extra, expectedError] of [
   await compactVerify(token, key, { algorithms: ['HS256'] })
   if (expectedError) await assert.rejects(jwtVerify(token, key, options), expectedError)
   else await jwtVerify(token, key, options)
-  console.log(label + '：解码读到 ' + decoded.aud + '，验签通过，整体验证' + (expectedError ? '拒绝' : '接受'))
+  const result = expectedError ? 'aud 不匹配，拒绝' : '声明检查通过，接受'
+  console.log(label + '：解码读到 ' + decoded.aud + '，验签通过，' + result)
 }

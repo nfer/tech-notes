@@ -21,7 +21,7 @@ for (const claim of options.requiredClaims) {
   const token = await issue({ [claim]: undefined })
   await compactVerify(token, key, { algorithms: ['HS256'] })
   await assert.rejects(jwtVerify(token, key, options), { code: 'ERR_JWT_CLAIM_VALIDATION_FAILED', claim })
-  console.log('缺少 ' + claim + '：验签通过，整体验证拒绝')
+  console.log('缺少 ' + claim + '：验签通过，声明检查失败，拒绝')
 }
 
 for (const [label, extra, error] of [
@@ -31,5 +31,5 @@ for (const [label, extra, error] of [
   const token = await issue(extra)
   await compactVerify(token, key, { algorithms: ['HS256'] })
   await assert.rejects(jwtVerify(token, key, options), error)
-  console.log(label + '：验签通过，整体验证拒绝')
+  console.log(label + '：验签通过，时间检查失败，拒绝')
 }
