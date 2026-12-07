@@ -17,7 +17,7 @@ cd lab/jwt
 pnpm install --frozen-lockfile
 ```
 
-## 实验一：生成一枚令牌
+## 实验一：生成令牌
 
 ```bash
 node structure/01-generate.mjs
@@ -33,7 +33,7 @@ node structure/01-generate.mjs
 
 输出中的令牌由三段组成，依次是**头部**、**载荷**和**认证码**，用两个点号连接。头部描述算法与令牌类型，载荷保存主体、角色和时间等声明；字段含义见 [claims 与校验](/jwt/claims.html)。
 
-## 实验二：解码一枚样例令牌
+## 实验二：解码样例令牌
 
 ```bash
 node structure/02-decode.mjs
@@ -52,7 +52,7 @@ node structure/02-decode.mjs
 
 前两段可以直接解码成 JSON，无需密钥。第三段解码后是 32 字节认证码，不是声明 JSON。能解码只表示内容可读，不能证明来源可信。
 
-## 实验三：比较不同密钥的验签结果
+## 实验三：不同密钥的验签结果
 
 ```bash
 node structure/03-verify.mjs
@@ -86,7 +86,7 @@ node structure/04-tamper.mjs
 
 载荷中的角色可以从 `user` 改成 `admin`，修改后的内容仍能读取。但原认证码是根据修改前的内容计算的，与新载荷不匹配，因此验签失败。没有签发使用的秘密密钥，就无法为修改后的载荷生成匹配的认证码。
 
-## 实验五：JSON 格式化会影响验签
+## 实验五：JSON 格式化影响验签
 
 ```bash
 node structure/05-whitespace.mjs
@@ -108,7 +108,7 @@ node structure/05-whitespace.mjs
 
 格式化增加了缩进和换行，字段和值保持不变，但载荷的编码文本已经改变。保留原认证码时，格式化后的令牌验签失败。
 
-## 实验六：JSON 键顺序会影响验签
+## 实验六：JSON 键顺序影响验签
 
 ```bash
 node structure/06-key-order.mjs
@@ -126,7 +126,7 @@ node structure/06-key-order.mjs
 
 调整键顺序没有改变字段和值，但改变了载荷的编码文本。验证针对原始编码输入，不会先按键名排序再比较，因此保留原认证码时，调整顺序后的令牌验签失败。
 
-## 实验七：持有共享密钥时重新签发
+## 实验七：用共享密钥重新签发
 
 ```bash
 node structure/07-shared-secret.mjs
@@ -144,7 +144,7 @@ node structure/07-shared-secret.mjs
 
 修改角色后，使用同一把共享秘密密钥生成了新的认证码，因此新令牌仍能通过验签。持有这把密钥的一方既能验证，也能签发。
 
-## 实验八：私钥用于签发，公钥用于验签
+## 实验八：私钥签发与公钥验签
 
 ```bash
 node structure/08-key-pair.mjs
