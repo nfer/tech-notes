@@ -6,7 +6,7 @@
 
 ## 配套实验
 
-操作入口见 [认识 JWT 实验步骤](../lab/jwt/structure/README.md)，完整代码、操作、输出和解释见 [认识 JWT 实验详解](../wiki/docs/jwt/lab/structure.md)。
+完整代码、操作、输出和解释见 [认识 JWT 配套实验](../lab/jwt/structure/README.md)，网页由该 README 生成。
 
 ### 操作与结果
 
@@ -26,7 +26,7 @@
 
 ### 文档验证
 
-在 `wiki/` 执行 `pnpm build`，构建通过。两个实验 README 中的本地链接均指向已有文件；页面命令均对应实际操作脚本。
+在 `wiki/` 执行 `pnpm build`，构建通过。实验网页从 README 生成，站内链接统一使用不带部署前缀的绝对路径；页面命令均对应实际操作脚本。
 
 ### 修改范围
 
