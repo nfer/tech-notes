@@ -90,7 +90,7 @@ HS256 是采用 HMAC-SHA256 的消息认证算法。生成方和验证方使用�
 ```bash
 cd lab/jwt
 pnpm install --frozen-lockfile
-pnpm run observe -- structure
+node structure/01-issue.mjs
 ```
 
 ## 常见误区

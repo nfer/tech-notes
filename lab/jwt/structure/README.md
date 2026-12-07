@@ -11,27 +11,15 @@ cd lab/jwt
 pnpm install --frozen-lockfile
 ```
 
-## 分步运行
+## 运行
 
-在 `lab/jwt/` 执行，每个命令独立运行：
+在 `lab/jwt/` 执行：
 
 | 操作 | 命令 |
 | --- | --- |
-| 生成一枚令牌 | `node structure/walkthrough.mjs issue` |
-| 拆开令牌读取内容 | `node structure/walkthrough.mjs decode` |
-| 对原令牌验签 | `node structure/walkthrough.mjs verify` |
-| 修改角色，再次验签 | `node structure/walkthrough.mjs tamper` |
-| 只改变 JSON 排版 | `node structure/walkthrough.mjs reformat` |
-| 比较两种密钥的能力 | `node structure/walkthrough.mjs keys` |
-
-## 整组运行与结果检查
-
-```bash
-# 整组场景的简短结果列表
-pnpm run observe -- structure
-
-# 整组场景的完整 JSON 结果
-pnpm run observe -- structure --json
-```
-
-分步命令和整组命令执行时会检查实验结果；结果不符合预期时，命令以非零退出码结束。
+| 生成一枚令牌 | `node structure/01-issue.mjs` |
+| 拆开令牌读取内容 | `node structure/02-decode.mjs` |
+| 对原令牌验签 | `node structure/03-verify.mjs` |
+| 修改角色，再次验签 | `node structure/04-tamper.mjs` |
+| 只改变 JSON 排版 | `node structure/05-reformat.mjs` |
+| 比较两种密钥的能力 | `node structure/06-keys.mjs` |
