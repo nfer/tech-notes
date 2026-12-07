@@ -1,67 +1,119 @@
-# JWT 请求校验与吊销实验
+---
+title: 签发与验证
+kind: extension
+order: 2
+description: 对比签发依据、解码、验签与整体验证
+---
 
-结构与签名实验中的 `verifySignature` 只做了第 1 关。真实服务端的鉴权是五关：
+# 签发与验证
 
-| # | 关卡 | 不做的后果 | 代码位置 |
-| --- | --- | --- | --- |
-| 1 | 验签 + 算法白名单 | 任何人可伪造身份 | `verifySignature()` |
-| 2 | `exp` / `nbf` | 过期 token 永久可用 | `validateTimeClaims()` |
-| 3 | `iss` / `aud` | A 服务的 token 能打 B 服务 | `authenticate()` |
-| 4 | 吊销（`jti` 黑名单 / `tokenVersion`） | 登出、封号后 token 还能用 | `authenticate()` |
-| 5 | 用户当前状态（存在、版本） | 已删用户仍能访问 | `authenticate()` |
+对应笔记见 [签发与验证](/jwt/verification.html)。
 
-任何一关不过 → `401`；五关都过但角色不够 → `403`。
+## 准备工作
 
-## 接口
-
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| POST | `/login` | `{username,password}` → `{access_token, expires_in}` |
-| GET | `/me` | 需要 Bearer；用户资料从 DB 读，不从 token 抄 |
-| GET | `/admin` | 需要 `role=admin`，否则 403 |
-| POST | `/logout` | 把当前 `jti` 加入黑名单，只废掉这一个 token |
-| POST | `/logout-all` | `tokenVersion += 1`，废掉该用户所有设备 |
-| GET | `/health` | 存活检查 |
-
-账号：`alice / alice-pass`（admin）、`bob / bob-pass`（user）。
-访问令牌默认 60 秒过期（`ACCESS_TTL` 可改），方便你观察过期。
-
-## 运行
+使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：
 
 ```bash
-# 终端 1：起服务
-node verification/server.mjs
-
-# 终端 2：运行 15 项检查（脚本会自行启动并关闭独立服务）
-node verification/test.mjs
+cd lab/jwt
+pnpm install --frozen-lockfile
 ```
 
-手工玩一下：
+## 实验一：从核实记录签发
 
 ```bash
-curl -s -X POST http://127.0.0.1:8787/login \
-  -H 'content-type: application/json' \
-  -d '{"username":"alice","password":"alice-pass"}'
-
-# 复制上面返回的 access_token，然后：
-curl -s http://127.0.0.1:8787/me -H "Authorization: Bearer <粘贴 token>"
-curl -si http://127.0.0.1:8787/me            # 不带 token，看 401 + WWW-Authenticate
+node verification/01-issue.mjs
 ```
 
-## 吊销方案
+输出示例：
 
-单枚令牌吊销、主体版本号与权限快照的区别见 Wiki：[JWT 使用边界](../../../wiki/docs/jwt/usage-boundaries.md)。
+```text
+请求中的角色：admin
+已核实的角色：user
+令牌中的角色：user
+```
 
-注意：本 demo 的黑名单放内存，进程一重启就没了；生产要放 Redis，并设置 TTL = token 剩余寿命。
+签发方从已核实记录取得主体和角色。请求中的角色仍是输入，签发时采用的是已核实的角色。
 
-## 「claim 是快照」
+## 实验二：比较解码、验签与接受
 
-`/admin` 刻意读 token 里的 `role`。后台把 bob 升为 admin 后，他手里的旧 token 仍然写着 `role=user`，直到重新登录。这是 JWT 用「无状态」换来的延迟：角色改了，旧 token 要等重新登录或过期才跟上。
+```bash
+node verification/02-stages.mjs
+```
 
-反过来，`/me` 的用户名从 DB 读：token 里即使有 `name`，也不应该拿它当权威数据（改名后就不对了）。
+输出示例：
 
-## 课后问题
+```text
+目标服务的令牌：解码读到 urn:notes，验签通过，整体验证接受
+其他服务的令牌：解码读到 urn:inventory，验签通过，整体验证拒绝
+```
 
-- **Q1** `/me` 和 `/admin` 一个查 DB、一个读 token，为什么不统一？各自的风险是什么？
-- **Q2** 黑名单条目什么时候可以删？如果永远不删会怎样？
-- **Q3** access token 设 60 秒，用户每 1 分钟被踢一次；设 7 天，登出又形同虚设。怎么同时要安全和体验？
+两枚令牌均由同一把可信密钥签发。验证方预先指定接收方为 `urn:notes`，因此另一枚令牌验签通过后仍会被拒绝。
+
+## 实验三：拒绝格式错误
+
+```bash
+node verification/03-format.mjs
+```
+
+输出示例：
+
+```text
+段数错误：拒绝
+头部编码无效：拒绝
+头部 JSON 无效：拒绝
+头部不是对象：拒绝
+声明 JSON 无效：拒绝
+声明不是对象：拒绝
+```
+
+正常样例先通过验证。格式错误在解析阶段即被拒绝，验证方需要能够读出有效的令牌结构才能继续检查。
+
+## 实验四：核对密钥与签发方
+
+```bash
+node verification/04-trust.mjs
+```
+
+输出示例：
+
+```text
+使用不匹配的密钥：验签失败
+使用可信密钥但签发方声明不符：验签通过，整体验证拒绝
+```
+
+验签使用验证方配置的密钥。签发方声明也要与验证方配置匹配。
+
+## 实验五：核对必填声明与时间
+
+```bash
+node verification/05-claims.mjs
+```
+
+输出示例：
+
+```text
+缺少 iss：验签通过，整体验证拒绝
+缺少 sub：验签通过，整体验证拒绝
+缺少 aud：验签通过，整体验证拒绝
+缺少 iat：验签通过，整体验证拒绝
+缺少 exp：验签通过，整体验证拒绝
+到达过期时刻：验签通过，整体验证拒绝
+尚未生效：验签通过，整体验证拒绝
+```
+
+这里的验证方要求五项声明，验证时刻由脚本固定。签名通过后，缺少必填声明或未满足时间条件仍会导致拒绝。
+
+## 实验六：检查关键扩展
+
+```bash
+node verification/06-critical.mjs
+```
+
+输出示例：
+
+```text
+识别关键扩展的验证方：验签通过
+未配置该扩展的验证方：拒绝
+```
+
+头部的 `crit` 声明该扩展必须受到处理。未配置该扩展的验证方会拒绝同一个令牌。
