@@ -33,7 +33,7 @@ node verification/sessions.mjs
 
 ```text
 lib/                  原有签发、解码与校验的共用代码
-structure/            认识 JWT 场景、测试与已有结构脚本
+structure/            认识 JWT 分步操作、整组场景与测试
 verification/         既有 HTTP 请求校验与令牌吊销演示
 verification-keys/    公钥与密钥轮换实验占位
 observe.mjs           已实现实验的观察入口

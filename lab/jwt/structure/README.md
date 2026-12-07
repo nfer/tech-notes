@@ -40,4 +40,4 @@ pnpm run observe -- structure
 pnpm run observe -- structure --json
 ```
 
-`walkthrough.mjs` 是分步操作代码；`scenarios.mjs` 是整组场景。各自的测试文件表达预期，测试样例位于 `fixtures.mjs`。原有四个结构脚本仍可直接执行。
+`walkthrough.mjs` 是分步操作代码；`scenarios.mjs` 是整组场景。各自的测试文件表达预期，测试样例位于 `fixtures.mjs`。

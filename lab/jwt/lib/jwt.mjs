@@ -69,7 +69,7 @@ function safeEqual(a, b) {
  * 只做一件事：验签。
  *
  * 返回 ok:true 只代表「这段内容确实由持有 secret 的人签发，且一个字节都没被改过」。
- * 它不代表：没过期、不是签给别的服务的、没被吊销、这个人现在还有权限。→ 04-claims.mjs
+ * 它不代表：没过期、不是签给别的服务的、没被吊销、这个人现在还有权限。
  */
 export function verifySignature(token, secret) {
   const parts = token.split('.');
