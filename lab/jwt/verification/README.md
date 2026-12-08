@@ -2,7 +2,7 @@
 title: 签发与验证
 kind: extension
 order: 2
-description: 按验证链观察令牌的解析、内容保护、信任声明和用途校验
+description: 按验证链观察令牌的内容保护、信任声明、用途校验和签发依据
 ---
 
 # 签发与验证
@@ -31,35 +31,16 @@ node verification/01-pipeline.mjs
 
 两枚令牌都能被解码，也都使用同一把可信密钥生成内容保护，因此验签都通过。当前验证方只接受发给 `urn:notes` 的令牌；另一枚令牌的接收方是 `urn:inventory`，所以在声明检查阶段被拒绝。
 
-解码只说明令牌中的内容可以读取；验签说明内容受到指定密钥保护；声明检查通过后，验证方才会接受令牌。
+解码只说明令牌中的内容可以读取；验签说明内容受到指定密钥保护；只有验签和适用的声明检查都通过，验证方才会接受令牌。输出按本实验采用的观察路径排列，实现可以调整没有输入输出依赖的检查顺序。
 
 `aud` 是 JWT 定义的注册声明，用来表示令牌预期的接收方。`urn:notes` 是本实验为目标服务约定的接收方标识；`aud = urn:notes` 应读作“令牌签给标识为 `urn:notes` 的服务”。
 
 因此，`aud` 为 `urn:notes` 的令牌适用于当前验证方，`aud` 为 `urn:inventory` 的令牌会因接收方不匹配而被拒绝。`aud` 用来核对令牌的接收方是否与当前验证用途一致。
 
-## 实验二：拒绝无法解析的格式
+## 实验二：区分密钥信任与签发方信任
 
 ```bash
-node verification/02-format.mjs
-```
-
-输出示例：
-
-```text
-段数错误：拒绝
-头部编码无效：拒绝
-头部 JSON 无效：拒绝
-头部不是对象：拒绝
-声明 JSON 无效：拒绝
-声明不是对象：拒绝
-```
-
-格式错误的输入无法形成可处理的令牌，因此不能进入验签和声明检查。
-
-## 实验三：区分密钥信任与签发方信任
-
-```bash
-node verification/03-trust.mjs
+node verification/02-trust.mjs
 ```
 
 输出示例：
@@ -71,10 +52,10 @@ node verification/03-trust.mjs
 
 错误密钥会导致内容保护检查失败。使用可信密钥只能说明内容受到这把密钥保护，不能单独证明令牌来自当前信任的签发方；`iss` 也必须符合验证方的约定。
 
-## 实验四：检查声明与时间
+## 实验三：检查声明与时间
 
 ```bash
-node verification/04-claims.mjs
+node verification/03-claims.mjs
 ```
 
 输出示例：
@@ -89,12 +70,12 @@ node verification/04-claims.mjs
 尚未生效：验签通过，时间检查失败，拒绝
 ```
 
-验证方把 `iss`、`sub`、`aud`、`iat`、`exp` 约定为必填声明，并固定验证时刻。这个声明集合是当前用途的约定，不是所有 JWT 都必须包含的固定集合。签名通过后，声明缺失或时间条件不满足仍会导致拒绝。
+验证方把 `iss`、`sub`、`aud`、`iat`、`exp` 约定为必填声明，并固定验证时刻。这个声明集合是当前用途的约定，不是所有 JWT 都必须包含的固定集合。即使签名通过，声明缺失或时间条件不满足仍会导致拒绝。
 
-## 实验五：根据已核实信息签发声明
+## 实验四：根据已核实信息签发声明
 
 ```bash
-node verification/05-issue.mjs
+node verification/04-issue.mjs
 ```
 
 输出示例：
@@ -110,17 +91,17 @@ node verification/05-issue.mjs
 
 这里不是验签把 `admin` 改成了 `user`，而是签发方从未把 `admin` 写入令牌。验证方验签后读到的 `user`，就是签发时写入并通过内容保护检查的内容。
 
-## 实验六：处理关键扩展
+## 实验五：处理关键扩展
 
 ```bash
-node verification/06-critical.mjs
+node verification/05-critical.mjs
 ```
 
 输出示例：
 
 ```text
 令牌要求处理 lab-context 扩展：
-支持该扩展的验证方：验签通过，接受
+支持该扩展的验证方：验签与关键扩展检查通过
 未配置该扩展的验证方：拒绝
 ```
 
