@@ -17,6 +17,10 @@ function issue(extra) {
     .setProtectedHeader({ alg: 'HS256' }).sign(key)
 }
 
+const validToken = await issue()
+await jwtVerify(validToken, key, options)
+console.log('完整声明且时间有效：验签通过，声明检查通过，接受')
+
 for (const claim of options.requiredClaims) {
   const token = await issue({ [claim]: undefined })
   await compactVerify(token, key, { algorithms: ['HS256'] })
