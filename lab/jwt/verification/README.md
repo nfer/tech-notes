@@ -37,24 +37,10 @@ node verification/01-pipeline.mjs
 
 因此，`aud` 为 `urn:notes` 的令牌适用于当前验证方，`aud` 为 `urn:inventory` 的令牌会因接收方不匹配而被拒绝。`aud` 用来核对令牌的接收方是否与当前验证用途一致。
 
-## 实验二：使用不匹配的密钥
+## 实验二：检查签发方声明
 
 ```bash
-node verification/02-key.mjs
-```
-
-输出示例：
-
-```text
-使用不匹配的密钥：内容保护检查失败，令牌拒绝
-```
-
-令牌使用一把密钥签发，验证方改用另一把密钥验签。两把密钥不匹配，验签失败，令牌被拒绝。这个结果说明，令牌中的内容可读，并不代表内容已经受到验证方认可的密钥保护。
-
-## 实验三：检查签发方声明
-
-```bash
-node verification/03-issuer.mjs
+node verification/02-issuer.mjs
 ```
 
 输出示例：
@@ -65,10 +51,10 @@ node verification/03-issuer.mjs
 
 令牌使用验证方认可的密钥签发，因此验签通过；令牌中的 `iss` 是 `urn:other`，而当前验证用途要求的签发方是 `urn:issuer`，所以声明检查失败。`iss` 表示令牌声称的签发方，验证方需要把它与当前用途的约定进行比对。
 
-## 实验四：检查声明与时间
+## 实验三：检查声明与时间
 
 ```bash
-node verification/04-claims.mjs
+node verification/03-claims.mjs
 ```
 
 输出示例：
@@ -85,10 +71,10 @@ node verification/04-claims.mjs
 
 验证方把 `iss`、`sub`、`aud`、`iat`、`exp` 约定为必填声明，并固定验证时刻。这个声明集合是当前用途的约定，不是所有 JWT 都必须包含的固定集合。即使验签通过，声明缺失或时间条件不满足仍会导致拒绝。
 
-## 实验五：根据已核实信息签发声明
+## 实验四：根据已核实信息签发声明
 
 ```bash
-node verification/05-issue.mjs
+node verification/04-issue.mjs
 ```
 
 输出示例：
@@ -102,10 +88,10 @@ node verification/05-issue.mjs
 
 请求方提交的角色是 `admin`，已核实成员记录中的角色是 `user`。签发方依据已核实记录写入 `user`，验证方验签后读到的仍是这个值。`role` 是业务自定义声明。
 
-## 实验六：处理关键扩展
+## 实验五：处理关键扩展
 
 ```bash
-node verification/06-critical.mjs
+node verification/05-critical.mjs
 ```
 
 输出示例：
