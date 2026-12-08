@@ -17,13 +17,13 @@ function issue(extra) {
     .setProtectedHeader({ alg: 'HS256' }).sign(key)
 }
 
-const requestedRole = 'admin'
+const claimedRole = 'admin'
 const verifiedMember = { sub: 'member-a', role: 'user' }
 const token = await issue(verifiedMember)
 const { payload } = await jwtVerify(token, key, options)
 assert.equal(payload.sub, verifiedMember.sub)
 assert.equal(payload.role, 'user')
-console.log('[输入] 请求中提交的角色：' + requestedRole)
-console.log('[核实] 已核实成员的角色：' + verifiedMember.role)
-console.log('[签发] 令牌中写入的角色：' + payload.role)
+console.log('[声称] 请求方自己填写的角色：' + claimedRole)
+console.log('[核实] 已核实成员记录中的角色：' + verifiedMember.role)
+console.log('[签发] 令牌中写入的角色：' + verifiedMember.role)
 console.log('[验证] 验证后读到的角色：' + payload.role)
