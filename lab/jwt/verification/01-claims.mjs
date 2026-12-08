@@ -29,8 +29,8 @@ for (const claim of options.requiredClaims) {
 }
 
 for (const [label, extra, error] of [
-  ['到达过期时刻', { exp: now }, { code: 'ERR_JWT_EXPIRED', claim: 'exp' }],
-  ['尚未生效', { nbf: now + 1 }, { code: 'ERR_JWT_CLAIM_VALIDATION_FAILED', claim: 'nbf' }],
+  ['exp 到达过期时刻', { exp: now }, { code: 'ERR_JWT_EXPIRED', claim: 'exp' }],
+  ['nbf 尚未到达生效时刻', { nbf: now + 1 }, { code: 'ERR_JWT_CLAIM_VALIDATION_FAILED', claim: 'nbf' }],
 ]) {
   const token = await issue(extra)
   await compactVerify(token, key, { algorithms: ['HS256'] })
