@@ -21,17 +21,17 @@ const token = await issue()
 await jwtVerify(token, key, options)
 const [head, payload, signature] = token.split('.')
 for (const [label, input, code] of [
-  ['段数错误', [head, payload].join('.'), 'ERR_JWS_INVALID'],
-  ['头部编码无效', ['%', payload, signature].join('.'), 'ERR_JWS_INVALID'],
-  ['头部 JSON 无效', [Buffer.from('{').toString('base64url'), payload, signature].join('.'), 'ERR_JWS_INVALID'],
-  ['头部不是对象', [Buffer.from('[]').toString('base64url'), payload, signature].join('.'), 'ERR_JWS_INVALID'],
+  ['段数不是 3（JWS）或 5（JWE）', [head, payload].join('.'), 'ERR_JWS_INVALID'],
+  ['头部不是有效的 Base64URL 编码', ['%', payload, signature].join('.'), 'ERR_JWS_INVALID'],
+  ['头部不是有效的 JSON', [Buffer.from('{').toString('base64url'), payload, signature].join('.'), 'ERR_JWS_INVALID'],
+  ['头部 JSON 不是对象', [Buffer.from('[]').toString('base64url'), payload, signature].join('.'), 'ERR_JWS_INVALID'],
 ]) {
   await assert.rejects(jwtVerify(input, key, options), { code })
-  console.log(label + '：拒绝')
+  console.log(label + '：拒绝解析')
 }
 
-for (const [label, body] of [['声明 JSON 无效', '{'], ['声明不是对象', '[]']]) {
+for (const [label, body] of [['声明不是有效的 JSON', '{'], ['声明 JSON 不是对象', '[]']]) {
   const input = await new CompactSign(Buffer.from(body)).setProtectedHeader({ alg: 'HS256' }).sign(key)
   await assert.rejects(jwtVerify(input, key, options), { code: 'ERR_JWT_INVALID' })
-  console.log(label + '：拒绝')
+  console.log(label + '：拒绝解析')
 }
