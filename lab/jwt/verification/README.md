@@ -73,7 +73,7 @@ node verification/03-issuer.mjs
 
 `iss` 表示令牌声称的签发方。`iss` 为 `urn:issuer` 的令牌与当前用途一致，`iss` 为 `urn:other` 的令牌因签发方不匹配而被拒绝。`iss` 用来核对令牌声称的签发方是否与当前验证用途一致。
 
-## 实验四：根据已核实信息签发声明
+## 实验四：依据已核实记录签发
 
 ```bash
 node verification/04-issue.mjs
