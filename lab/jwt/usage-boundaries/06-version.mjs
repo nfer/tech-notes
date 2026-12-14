@@ -22,10 +22,10 @@ const cache = new Map(versions)
 versions.set('member-a', 2)
 const { payload: old } = await jwtVerify(tokens[0], key, options)
 assert.equal(cache.get(old.sub), old.version)
-console.log('旧缓存中的 a1：接受')
+console.log('旧缓存（' + old.sub + ' 版本 ' + cache.get(old.sub) + '）：' + old.jti + ' 携带版本 ' + old.version + '，接受')
 for (const [index, token] of tokens.entries()) {
   const { payload } = await jwtVerify(token, key, options)
   const accepted = versions.get(payload.sub) === payload.version
   assert.equal(accepted, index >= 2)
-  console.log('刷新状态后的 ' + payload.jti + '：' + (accepted ? '接受' : '拒绝'))
+  console.log('刷新状态后（' + payload.sub + ' 版本 ' + versions.get(payload.sub) + '）：' + payload.jti + ' 携带版本 ' + payload.version + '，' + (accepted ? '接受' : '拒绝'))
 }
