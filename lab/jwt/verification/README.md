@@ -42,7 +42,7 @@ nbf 尚未到达生效时刻：验签通过，时间检查失败，拒绝
 ## 实验二：核对接收方声明
 
 ```bash
-node verification/02-pipeline.mjs
+node verification/02-audience.mjs
 ```
 
 输出示例：
