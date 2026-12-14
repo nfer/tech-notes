@@ -13,16 +13,17 @@ function issue(claims, expiration = now + 120) {
 
 const token = await issue({ sub: 'member-a' })
 // Bearer 用法下，同一枚令牌可以出现在多个持有者手里，验证方只检查令牌本身
-const copies = new Map([['调用者 A', token], ['调用者 B', token]])
+const callerLabel = { 'caller-a': '调用者 A', 'caller-b': '调用者 B' }
+const copies = new Map([['caller-a', token], ['caller-b', token]])
 for (const [caller, copy] of copies) {
   const { payload } = await jwtVerify(copy, key, options)
   assert.equal(payload.sub, 'member-a')
-  console.log(caller + ' 提交副本：接受，主体为 ' + payload.sub)
+  console.log(callerLabel[caller] + ' 提交副本：接受，主体为 ' + payload.sub)
 }
-assert.equal(copies.get('调用者 A'), copies.get('调用者 B'))
+assert.equal(copies.get('caller-a'), copies.get('caller-b'))
 console.log('两份副本内容相同：验证方无法区分提交者')
-copies.delete('调用者 A')
-assert.equal(copies.has('调用者 A'), false)
-const { payload } = await jwtVerify(copies.get('调用者 B'), key, options)
+copies.delete('caller-a')
+assert.equal(copies.has('caller-a'), false)
+const { payload } = await jwtVerify(copies.get('caller-b'), key, options)
 assert.equal(payload.sub, 'member-a')
 console.log('A 删除本地副本后，B 提交副本：接受')
