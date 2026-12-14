@@ -21,3 +21,7 @@ for (const enabled of [false, true]) {
     console.log((enabled ? '启用' : '关闭') + '名单，令牌 ' + payload.jti + '：' + (accepted ? '接受' : '拒绝'))
   }
 }
+// 名单检查在验签之后：签名无效且标识已在名单中的令牌，仍在验签阶段被拒绝
+const tampered = tokens[0].slice(0, tokens[0].lastIndexOf('.')) + '.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+await assert.rejects(jwtVerify(tampered, key, options), { code: 'ERR_JWS_SIGNATURE_VERIFICATION_FAILED' })
+console.log('名单中的坏签名令牌：验签失败，拒绝')
