@@ -11,12 +11,12 @@ function issue(claims, expiration = now + 120) {
     .setIssuer(options.issuer).setAudience(options.audience).setIssuedAt(now).setExpirationTime(expiration).sign(key)
 }
 
-const oldToken = await issue({ sub: 'member-a', jti: 'old' }, now + 120)
-const recentToken = await issue({ sub: 'member-a', jti: 'new' }, now + 30)
-for (const [label, token, expiration] of [['旧令牌', oldToken, 120], ['新令牌', recentToken, 30]]) {
+const longToken = await issue({ sub: 'member-a', jti: 'long' }, now + 120)
+const shortToken = await issue({ sub: 'member-a', jti: 'short' }, now + 30)
+for (const [label, token, expiration] of [['长寿命令牌', longToken, 120], ['短寿命令牌', shortToken, 30]]) {
   const { payload } = await jwtVerify(token, key, options)
   assert.equal(payload.exp - now, expiration)
   console.log(label + '：接受，距离过期 ' + (payload.exp - now) + ' 秒')
 }
-await assert.rejects(jwtVerify(oldToken, key, { ...options, currentDate: new Date((now + 120) * 1000) }), { code: 'ERR_JWT_EXPIRED' })
-console.log('验证时刻推进 120 秒，旧令牌：过期')
+await assert.rejects(jwtVerify(longToken, key, { ...options, currentDate: new Date((now + 120) * 1000) }), { code: 'ERR_JWT_EXPIRED' })
+console.log('验证时刻推进 120 秒，长寿命令牌：过期')
