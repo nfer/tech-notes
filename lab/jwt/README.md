@@ -26,21 +26,25 @@ pnpm test
 原有会话演示仍可在 `lab/jwt/` 执行：
 
 ```bash
-node verification/sessions.mjs
+node sessions.mjs
 ```
 
-请求检查和会话演示会自行启动本地服务并在结束后关闭。手工请求步骤见 [JWT 请求校验与吊销演示](verification/http-demo.md)。
+请求检查和会话演示会自行启动本地服务并在结束后关闭。手工请求步骤见 [JWT 请求校验与吊销演示](http-demo.md)。
 
 ## 目录
 
 ```text
 lib/                  原有签发、解码与校验的共用代码
 structure/            认识 JWT 的八个独立操作脚本
-verification/         签发与验证实验及既有 HTTP 演示
+verification/         签发与验证实验
 usage-boundaries/     使用边界实验
 header/               头部与签名算法实验
 claims/               声明校验实验
 verification-keys/    公钥与密钥轮换实验
+http-demo.md          HTTP 请求校验与吊销演示说明
+server.mjs            HTTP 鉴权演示服务
+sessions.mjs          会话语义演示
+test.mjs              15 项请求回归检查
 package.json          JWT 实验命令与依赖
 pnpm-lock.yaml        锁定依赖版本
 ```

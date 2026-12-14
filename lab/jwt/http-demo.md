@@ -30,10 +30,10 @@
 
 ```bash
 # 终端 1：起服务
-node verification/server.mjs
+node server.mjs
 
 # 终端 2：运行 15 项检查（脚本会自行启动并关闭独立服务）
-node verification/test.mjs
+node test.mjs
 ```
 
 手工玩一下：

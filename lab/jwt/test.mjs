@@ -1,9 +1,9 @@
 /**
  * Lesson 2 自测：把 9 种「看起来都有 token」的请求跑一遍，看服务端分别怎么答。
- * 运行：node verification/test.mjs
+ * 运行：node test.mjs
  */
 import { createApp, config, db } from './server.mjs';
-import { sign, b64uJson } from '../lib/jwt.mjs';
+import { sign, b64uJson } from './lib/jwt.mjs';
 
 const server = createApp();
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

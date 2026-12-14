@@ -11,7 +11,7 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { sign, verifySignature, validateTimeClaims } from '../lib/jwt.mjs';
+import { sign, verifySignature, validateTimeClaims } from './lib/jwt.mjs';
 
 export const config = {
   port: Number(process.env.PORT ?? 8787),
