@@ -11,14 +11,22 @@ function issue(claims, expiration = now + 120) {
     .setIssuer(options.issuer).setAudience(options.audience).setIssuedAt(now).setExpirationTime(expiration).sign(key)
 }
 
-const token = await issue({ sub: 'member-a', role: 'user' })
+const token = await issue({ sub: 'member-a' })
+
+// 规则：成员只能读取自己的资料
+function canAccess(payload, owner, operation) {
+  return payload.sub === owner && operation === 'read'
+}
+
+const operationLabel = { read: '读取', update: '修改' }
+
 for (const [owner, operation, expected] of [
-  ['member-a', '读取', true],
-  ['member-a', '修改', false],
-  ['member-b', '读取', false],
+  ['member-a', 'read', true],
+  ['member-a', 'update', false],
+  ['member-b', 'read', false],
 ]) {
   const { payload } = await jwtVerify(token, key, options)
-  const allowed = payload.sub === owner && operation === '读取'
+  const allowed = canAccess(payload, owner, operation)
   assert.equal(allowed, expected)
-  console.log(operation + ' ' + owner + ' 的资料：令牌有效，操作' + (allowed ? '允许' : '拒绝'))
+  console.log(`令牌有效，主体 ${payload.sub}，${operationLabel[operation]} ${owner} 的资料：${allowed ? '允许' : '拒绝'}`)
 }
