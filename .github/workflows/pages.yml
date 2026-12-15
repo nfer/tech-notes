@@ -5,10 +5,9 @@ on:
     branches: ['**']
   workflow_dispatch:
 
+# 默认只读：分支上的运行拿不到 Pages 写权限，不可能影响线上站点。
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # 每个分支单独排队，分支验证不会取消 main 的部署。
 concurrency:
@@ -16,9 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # 所有分支都跑：只验证，不接触 Pages。
+  verify:
+    name: 测试与构建
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v5
 
@@ -37,7 +40,6 @@ jobs:
         working-directory: wiki
         timeout-minutes: 10
 
-      # 任何分支都跑测试与构建，部署只发生在 main。
       - name: Wiki tests
         run: pnpm test:ci
         working-directory: wiki
@@ -48,22 +50,48 @@ jobs:
         working-directory: wiki
         timeout-minutes: 5
 
-      - uses: actions/configure-pages@v6
-        if: github.ref == 'refs/heads/main'
-
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: wiki/docs/.vitepress/dist
-
-  deploy:
-    needs: build
+  # 只有 main 触发：Pages 相关步骤全部收在这一个 job 里。
+  publish:
+    name: 发布到 Pages
+    needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: wiki/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: wiki
+        timeout-minutes: 10
+
+      - name: Build
+        run: pnpm build
+        working-directory: wiki
+        timeout-minutes: 5
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: wiki/docs/.vitepress/dist
+
       - id: deployment
         uses: actions/deploy-pages@v5
