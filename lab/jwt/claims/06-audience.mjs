@@ -15,11 +15,14 @@ function options(offset) {
 }
 
 async function accepted(token) {
+  let basePassed = false
   try {
     const { payload: { aud } } = await jwtVerify(token, key, { ...options(0), audience: 'urn:notes' })
-    return typeof aud === 'string' || (Array.isArray(aud) && aud.every(item => typeof item === 'string'))
+    basePassed = true
+    const strict = typeof aud === 'string' || (Array.isArray(aud) && aud.every(item => typeof item === 'string'))
+    return { verdict: strict, basePassed }
   } catch (error) {
-    if (error instanceof errors.JWTClaimValidationFailed || error instanceof errors.JWTExpired) return false
+    if (error instanceof errors.JWTClaimValidationFailed || error instanceof errors.JWTExpired) return { verdict: false, basePassed }
     throw error
   }
 }
@@ -29,7 +32,8 @@ for (const [aud, expected] of [
   [['urn:notes', 7], false], ['urn:Notes', false], ['urn:notes-extra', false], [undefined, false],
 ]) {
   const token = await issue({ aud })
-  const matches = await accepted(token)
-  assert.equal(matches, expected)
-  console.log('aud=' + (JSON.stringify(aud) ?? '缺失') + '：' + (matches ? '接受' : '拒绝'))
+  const { verdict, basePassed } = await accepted(token)
+  assert.equal(verdict, expected)
+  const note = basePassed && !verdict ? '（基础检查通过，额外规则拒绝）' : ''
+  console.log('aud=' + (JSON.stringify(aud) ?? '缺失') + '：' + (verdict ? '接受' : '拒绝') + note)
 }

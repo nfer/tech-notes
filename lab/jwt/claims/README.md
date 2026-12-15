@@ -114,13 +114,13 @@ node claims/06-audience.mjs
 aud="urn:notes"：接受
 aud=["urn:other","urn:notes"]：接受
 aud=["urn:other"]：拒绝
-aud=["urn:notes",7]：拒绝
+aud=["urn:notes",7]：拒绝（基础检查通过，额外规则拒绝）
 aud="urn:Notes"：拒绝
 aud="urn:notes-extra"：拒绝
 aud=缺失：拒绝
 ```
 
-接收方标识需要完整匹配。示例额外要求数组元素均为字符串，确保混合类型的值被拒绝。
+接收方标识需要完整匹配。数组里混入非字符串元素时，协议库的匹配检查仍会放行；示例额外要求数组元素均为字符串，把这类值拒之门外。
 
 ## 实验七：按签发方区分主体
 
