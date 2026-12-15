@@ -4,7 +4,6 @@ kind: note
 order: 1
 description: JWT 表达声明，JWS 与 JWE 提供内容保护，应用规定令牌的业务用途
 tags: [jwt, jws, jwe, base64url, hmac]
-lesson: L1
 updated: 2026-11-29
 ---
 
