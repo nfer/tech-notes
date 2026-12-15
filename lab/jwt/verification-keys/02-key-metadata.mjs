@@ -22,12 +22,16 @@ for (const [label, fields, accepted] of [
   ['操作不符', { key_ops: ['encrypt'] }, false],
 ]) {
   const keys = createLocalJWKSet({ keys: [{ ...base, ...fields }] })
-  if (accepted) await verify(token, keys)
-  else await assert.rejects(verify(token, keys), { code: 'ERR_JWKS_NO_MATCHING_KEY' })
-  console.log(label + '：' + (accepted ? '接受' : '拒绝'))
+  if (accepted) {
+    await verify(token, keys)
+    console.log(label + '：接受')
+  } else {
+    await assert.rejects(verify(token, keys), { code: 'ERR_JWKS_NO_MATCHING_KEY' })
+    console.log(label + '：拒绝（筛选不匹配）')
+  }
 }
 
 const { n, ...incomplete } = base
 assert.equal(typeof n, 'string')
 await assert.rejects(verify(token, createLocalJWKSet({ keys: [incomplete] })), { name: 'DataError' })
-console.log('缺少 RSA 模数：拒绝')
+console.log('缺少 RSA 模数：拒绝（导入失败）')
