@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
+    "check:lab-readmes": "node scripts/check-lab-readmes.mjs ../lab/jwt",
     "dev": "node scripts/dev-server.mjs",
     "build": "vitepress build docs",
     "preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "markdown-it": "14.1.0",
     "vitepress": "1.6.4"
   }
 }

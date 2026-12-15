@@ -58,3 +58,14 @@
   width: 14px;
   height: 14px;
 }
+
+/* 实验输出按页面宽度折行，保留原始空白与复制内容。 */
+.jwt-structure-lab .vp-doc .language-text pre,
+.jwt-structure-lab .vp-doc .language-text code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.jwt-structure-lab .vp-doc .language-text code {
+  width: 100%;
+}

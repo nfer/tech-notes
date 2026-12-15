@@ -1,67 +1,94 @@
-# JWT 请求校验与吊销实验
+---
+title: 签发与验证
+kind: extension
+order: 2
+description: 令牌的内容保护、信任声明、用途校验和签发依据
+---
 
-结构与签名实验中的 `verifySignature` 只做了第 1 关。真实服务端的鉴权是五关：
+# 签发与验证
 
-| # | 关卡 | 不做的后果 | 代码位置 |
-| --- | --- | --- | --- |
-| 1 | 验签 + 算法白名单 | 任何人可伪造身份 | `verifySignature()` |
-| 2 | `exp` / `nbf` | 过期 token 永久可用 | `validateTimeClaims()` |
-| 3 | `iss` / `aud` | A 服务的 token 能打 B 服务 | `authenticate()` |
-| 4 | 吊销（`jti` 黑名单 / `tokenVersion`） | 登出、封号后 token 还能用 | `authenticate()` |
-| 5 | 用户当前状态（存在、版本） | 已删用户仍能访问 | `authenticate()` |
+## 准备工作
 
-任何一关不过 → `401`；五关都过但角色不够 → `403`。
-
-## 接口
-
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| POST | `/login` | `{username,password}` → `{access_token, expires_in}` |
-| GET | `/me` | 需要 Bearer；用户资料从 DB 读，不从 token 抄 |
-| GET | `/admin` | 需要 `role=admin`，否则 403 |
-| POST | `/logout` | 把当前 `jti` 加入黑名单，只废掉这一个 token |
-| POST | `/logout-all` | `tokenVersion += 1`，废掉该用户所有设备 |
-| GET | `/health` | 存活检查 |
-
-账号：`alice / alice-pass`（admin）、`bob / bob-pass`（user）。
-访问令牌默认 60 秒过期（`ACCESS_TTL` 可改），方便你观察过期。
-
-## 运行
+使用 Node.js 22 和 pnpm 12.23.0。在仓库根目录执行：
 
 ```bash
-# 终端 1：起服务
-node verification/server.mjs
-
-# 终端 2：运行 15 项检查（脚本会自行启动并关闭独立服务）
-node verification/test.mjs
+cd lab/jwt
+pnpm install --frozen-lockfile
 ```
 
-手工玩一下：
+## 实验一：建立令牌接受基线
 
 ```bash
-curl -s -X POST http://127.0.0.1:8787/login \
-  -H 'content-type: application/json' \
-  -d '{"username":"alice","password":"alice-pass"}'
-
-# 复制上面返回的 access_token，然后：
-curl -s http://127.0.0.1:8787/me -H "Authorization: Bearer <粘贴 token>"
-curl -si http://127.0.0.1:8787/me            # 不带 token，看 401 + WWW-Authenticate
+node verification/01-claims.mjs
 ```
 
-## 吊销方案
+输出示例：
 
-单枚令牌吊销、主体版本号与权限快照的区别见 Wiki：[JWT 使用边界](../../../wiki/docs/jwt/usage-boundaries.md)。
+```text
+完整声明且时间有效：验签通过，声明检查通过，接受
+缺少 iss：验签通过，声明检查失败，拒绝
+缺少 sub：验签通过，声明检查失败，拒绝
+缺少 aud：验签通过，声明检查失败，拒绝
+缺少 iat：验签通过，声明检查失败，拒绝
+缺少 exp：验签通过，声明检查失败，拒绝
+exp 到达过期时刻：验签通过，时间检查失败，拒绝
+nbf 尚未到达生效时刻：验签通过，时间检查失败，拒绝
+```
 
-注意：本 demo 的黑名单放内存，进程一重启就没了；生产要放 Redis，并设置 TTL = token 剩余寿命。
+当前验证用途要求 `iss`、`sub`、`aud`、`iat`、`exp` 齐全，并要求令牌处于有效时间范围。`exp` 表示过期时刻，`nbf` 表示生效时刻；`exp` 是当前用途要求的声明，令牌携带 `nbf` 时也会检查它。完整令牌可以通过验证；缺少声明或时间条件不满足时，令牌会被拒绝。
 
-## 「claim 是快照」
+这个声明集合是当前用途的约定，不是所有 JWT 都必须包含的固定集合。每个失败案例只改变其中一项，其他条件保持有效，因此可以分别观察声明检查和时间检查的结果。
 
-`/admin` 刻意读 token 里的 `role`。后台把 bob 升为 admin 后，他手里的旧 token 仍然写着 `role=user`，直到重新登录。这是 JWT 用「无状态」换来的延迟：角色改了，旧 token 要等重新登录或过期才跟上。
+## 实验二：核对接收方声明
 
-反过来，`/me` 的用户名从 DB 读：token 里即使有 `name`，也不应该拿它当权威数据（改名后就不对了）。
+```bash
+node verification/02-audience.mjs
+```
 
-## 课后问题
+输出示例：
 
-- **Q1** `/me` 和 `/admin` 一个查 DB、一个读 token，为什么不统一？各自的风险是什么？
-- **Q2** 黑名单条目什么时候可以删？如果永远不删会怎样？
-- **Q3** access token 设 60 秒，用户每 1 分钟被踢一次；设 7 天，登出又形同虚设。怎么同时要安全和体验？
+```text
+目标服务的令牌：解码读到 urn:notes，验签通过，声明检查通过，接受
+其他服务的令牌：解码读到 urn:inventory，验签通过，aud 不匹配，拒绝
+```
+
+两枚令牌都能被解码，也都使用同一把可信密钥生成内容保护，因此验签都通过。当前验证方只接受发给 `urn:notes` 的令牌；另一枚令牌的接收方是 `urn:inventory`，所以声明检查失败。
+
+`aud` 表示令牌预期的接收方，`urn:notes` 是本实验为目标服务约定的接收方标识。`aud` 为 `urn:notes` 的令牌适用于当前验证方，`aud` 为 `urn:inventory` 的令牌因接收方不匹配而被拒绝。`aud` 用来核对令牌的接收方是否与当前验证用途一致。
+
+## 实验三：核对签发方声明
+
+```bash
+node verification/03-issuer.mjs
+```
+
+输出示例：
+
+```text
+预期签发方的令牌：验签通过，声明检查通过，接受
+其他签发方的令牌：验签通过，iss 不匹配，拒绝
+```
+
+两枚令牌都使用验证方认可的密钥签发，因此验签都通过。当前验证方只接受签发方为 `urn:issuer` 的令牌；另一枚令牌的签发方是 `urn:other`，所以声明检查失败。
+
+`iss` 表示令牌声称的签发方。`iss` 为 `urn:issuer` 的令牌与当前用途一致，`iss` 为 `urn:other` 的令牌因签发方不匹配而被拒绝。`iss` 用来核对令牌声称的签发方是否与当前验证用途一致。
+
+## 实验四：依据已核实记录签发
+
+```bash
+node verification/04-issue.mjs
+```
+
+输出示例：
+
+```text
+[声称] 请求方自己填写的角色：admin
+[核实] 已核实成员记录中的角色：user
+[签发] 令牌中写入的角色：user
+[验证] 验证后读到的角色：user
+[结论] 请求方自述的角色未被采用：admin 未进入令牌
+```
+
+请求方在签发请求中自己填写的角色是 `admin`，这是请求方自述的授权属性，既不可信也不必要：已核实成员记录中的角色是 `user`，签发方据此写入令牌，验证方验签后读到 `user`。
+
+授权属性应由签发方依据已核实的记录生成，而不是照抄请求方自述。请求方自述的这一栏本身多余——签发方总要查记录，自述值不会改变结果；照抄它则危险——即使签了名，验签也照样通过，请求方自称的权限会直接生效。

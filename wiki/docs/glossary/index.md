@@ -9,10 +9,10 @@ order: 3
 
 ## 术语查阅
 
-- [认证与令牌术语](/glossary/auth) — JWT 格式、签名算法、授权与身份认证
-- [Web 与安全术语](/glossary/web) — JSON、HTTP、传输保护与请求攻击
-- [JWT 字段与声明](/glossary/jwt) — 头部参数与声明集合
-- [OAuth 流程与凭证](/glossary/oauth) — 授权码、访问令牌与刷新令牌
+- [认证与令牌术语](/glossary/auth.html) — JWT 格式、签名算法、授权与身份认证
+- [Web 与安全术语](/glossary/web.html) — JSON、HTTP、传输保护与请求攻击
+- [JWT 字段与声明](/glossary/jwt.html) — 头部参数与声明集合
+- [OAuth 流程与凭证](/glossary/oauth.html) — 授权码、访问令牌与刷新令牌
 
 ## 待补主题
 

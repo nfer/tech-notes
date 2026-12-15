@@ -21,6 +21,6 @@ features:
 
 ## 从问题出发
 
-- [JWT 的内容如何组织，签名保护了什么？](/jwt/structure)
-- [令牌通过验证，就代表请求有权限吗？](/oauth/resource-access)
-- [退出登录后，访问令牌会立即失效吗？](/oauth/revocation-logout)
+- [JWT 的内容如何组织，签名保护了什么？](/jwt/structure.html)
+- [令牌通过验证，就代表请求有权限吗？](/oauth/resource-access.html)
+- [退出登录后，访问令牌会立即失效吗？](/oauth/revocation-logout.html)

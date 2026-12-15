@@ -1,41 +1,67 @@
 import { createServer, disposeMdItInstance } from 'vitepress'
-import { watch } from 'node:fs'
+import { realpathSync, watch } from 'node:fs'
 import { relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { readSidebar } from '../docs/.vitepress/navigation.mjs'
+import { prepareSiteSources } from './source-pages.mjs'
 
 /** 使用公开的 VitePress 服务接口，目录变化时重新解析配置。 */
-export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs = 150, onReload = () => {} } = {}) {
+export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs = 150, onReload = () => {}, prepareSources, extraWatchRoots = [] } = {}) {
   docsRoot = resolve(docsRoot)
   let server
   let snapshot
   let timer
   let restarting
   let closed = false
+  let sourceRoot = docsRoot
+  let sourceError
   const options = { ...serverOptions }
 
-  function schedule(event, file) {
-    const parts = relative(docsRoot, file).split(sep)
-    if (parts.some((part) => part.startsWith('.')) || parts[0] === 'public' || parts.length > 2) return
+  function schedule(event, file, sourceDirectory = docsRoot) {
+    const parts = relative(sourceDirectory, file).split(sep)
+    if (parts.some((part) => part.startsWith('.')) || (!prepareSources && parts.includes('public'))) return
     if (!['add', 'unlink', 'addDir', 'unlinkDir', 'change'].includes(event)) return
-    if (event === 'change' && !file.endsWith('.md')) return
+    if (event === 'change' && !file.endsWith('.md') && !prepareSources) return
     clearTimeout(timer)
     timer = setTimeout(async () => {
       if (closed) return
       try {
-        const next = JSON.stringify(readSidebar(docsRoot))
+        const hadError = Boolean(sourceError)
+        const prepared = prepareSources?.()
+        if (prepared) sourceRoot = prepared.docsRoot
+        sourceError = undefined
+        const next = JSON.stringify(readSidebar(sourceRoot))
         if (next !== snapshot) await restart()
+        else if (hadError || prepared?.changedFiles.length) {
+          // 生成目录可能在 Vite 根目录外，显式通知变化，清理文件和模块缓存。
+          server.moduleGraph.invalidateAll()
+          for (const file of prepared?.changedFiles ?? []) server.watcher.emit('change', realpathSync(file))
+          server.ws.send({ type: 'full-reload' })
+        }
       } catch (error) {
         server.config.logger.error(`Navigation reload failed: ${error.message}`)
+        if (prepareSources) {
+          sourceError = error
+          server.ws.send({ type: 'error', err: { message: error.message, stack: error.stack, plugin: 'wiki-sources' } })
+        }
       }
     }, debounceMs)
   }
 
   async function boot() {
-    snapshot = JSON.stringify(readSidebar(docsRoot))
+    if (prepareSources) sourceRoot = prepareSources().docsRoot
+    snapshot = JSON.stringify(readSidebar(sourceRoot))
     const next = await createServer(docsRoot, options, restart)
     server = next
+    if (prepareSources) next.watcher.add(sourceRoot)
+    // 来源验证失败后阻止静态文件和模块继续返回旧生成内容。
+    if (prepareSources) next.middlewares.stack.unshift({ route: '', handle(request, response, nextMiddleware) {
+      if (!sourceError) return nextMiddleware()
+      response.statusCode = 500
+      response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+      response.end(sourceError.message)
+    } })
     try {
       await next.listen()
       // 重建后保持首次启动选择的端口，端口占用仍按 strictPort 处理。
@@ -66,12 +92,19 @@ export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs 
   }
 
   await boot()
-  let watcher
+  const watchers = []
   try {
-    watcher = watch(docsRoot, { recursive: true }, (event, file) => {
-      schedule(event === 'rename' ? 'add' : 'change', file ? resolve(docsRoot, file) : docsRoot)
-    })
+    for (const root of [docsRoot, ...extraWatchRoots]) {
+      watchers.push(watch(root, { recursive: true }, (event, file) => {
+        const path = file ? resolve(root, file) : root
+        // 额外来源不在 docsRoot 下，按其自身路径排除隐藏目录和依赖。
+        const parts = relative(root, path).split(sep)
+        if (parts.some((part) => part.startsWith('.') || ['node_modules', 'dist', 'coverage'].includes(part))) return
+        schedule(event === 'rename' ? 'add' : 'change', path, root)
+      }))
+    }
   } catch (error) {
+    for (const watcher of watchers) watcher.close()
     await server.close()
     throw error
   }
@@ -80,7 +113,7 @@ export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs 
     async close() {
       closed = true
       clearTimeout(timer)
-      watcher.close()
+      for (const watcher of watchers) watcher.close()
       try {
         await restarting
       } finally {
@@ -104,7 +137,12 @@ async function main() {
     options.port = Number(values.port)
     if (!Number.isInteger(options.port) || options.port < 0 || options.port > 65535) throw new Error('port must be an integer between 0 and 65535')
   }
-  const app = await startDevServer(fileURLToPath(new URL('../docs/', import.meta.url)), options)
+  const docsRoot = fileURLToPath(new URL('../docs/', import.meta.url))
+  const labRoot = fileURLToPath(new URL('../../lab/', import.meta.url))
+  const app = await startDevServer(docsRoot, options, {
+    prepareSources: () => prepareSiteSources({ docsRoot, labRoot, base: values.base ?? '/tech-notes/' }),
+    extraWatchRoots: [labRoot],
+  })
   app.server.printUrls()
   const stop = async () => {
     await app.close()

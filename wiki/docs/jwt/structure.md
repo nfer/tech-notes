@@ -4,7 +4,6 @@ kind: note
 order: 1
 description: JWT 表达声明，JWS 与 JWE 提供内容保护，应用规定令牌的业务用途
 tags: [jwt, jws, jwe, base64url, hmac]
-lesson: L1
 updated: 2026-11-29
 ---
 
@@ -44,7 +43,7 @@ header.payload.signature
 | payload | 载荷，在 JWT 中承载声明集合 | `sub`、`exp`、`iat`、`aud`、`iss`、`jti` |
 | signature | 签名或消息认证的结果，统一称为签名段 | — |
 
-这些字段分别描述保护方式和声明信息，不是登录接口或权限系统的实现。字段的解释与校验边界见 [header 与签名算法](/jwt/header) 和 [claims 与校验](/jwt/claims)。
+这些字段分别描述保护方式和声明信息，不是登录接口或权限系统的实现。字段的解释与校验边界见 [header 与签名算法](/jwt/header.html) 和 [claims 与校验](/jwt/claims.html)。
 
 三段采用 Base64url 编码，把字节转换为适合在 URL 等文本载体中使用的字符序列。与 Base64 相比，JWT 使用的 Base64url 编码将 `+`、`/` 分别替换为 `-`、`_`，并省略末尾的 `=` 填充（[RFC 7515 §2](https://www.rfc-editor.org/rfc/rfc7515.html#section-2)）。
 
@@ -66,7 +65,7 @@ HS256 是采用 HMAC-SHA256 的消息认证算法。生成方和验证方使用�
 
 验证方使用同一把密钥重新计算认证码并比较结果。因此，持有这把密钥的一方既能验证，也能生成认证码。验证通过证明内容受到该密钥的保护，不能据此区分多个持有同一密钥的签发方。
 
-非对称签名中，持有公钥只能验证，生成签名需要私钥。密钥来源与轮换见 [验签公钥与密钥轮换](/jwt/verification-keys)。
+非对称签名中，持有公钥只能验证，生成签名需要私钥。密钥来源与轮换见 [验签公钥与密钥轮换](/jwt/verification-keys.html)。
 
 ## 格式与验证不替代业务规则
 
@@ -80,6 +79,18 @@ HS256 是采用 HMAC-SHA256 的消息认证算法。生成方和验证方使用�
 解码不会证明声明可信。验签通过也不保证令牌没有过期、适用于当前服务，或请求者拥有所需权限。验证方需要先确定可信密钥和允许的算法，再检查声明与业务条件。
 
 应用可以在完成用户认证后签发 JWT，并在后续请求中接收和验证它。用户认证方式、凭证传递方式、权限判断和退出策略仍由应用或上层协议规定，不能从三段结构推断这些行为。
+
+## 配套实验
+
+实验安排见 [认识 JWT 配套实验](/jwt/lab/structure.html)。
+
+操作说明位于 `lab/jwt/structure/README.md`。在仓库根目录执行：
+
+```bash
+cd lab/jwt
+pnpm install --frozen-lockfile
+node structure/01-generate.mjs
+```
 
 ## 常见误区
 

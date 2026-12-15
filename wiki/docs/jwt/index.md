@@ -15,15 +15,16 @@ JWT 用于表达一组声明，签名或消息认证可以保护声明不被篡�
 
 JWE 只介绍与签名形式的区别。密码算法的数学推导、完整加密流程、JOSE 参数全集、库 API 手册、密钥基础设施运维、历史漏洞全集及 Web 安全专题不作系统展开。
 
-授权流程与资源访问见 [OAuth 2.0](/oauth/)，用户身份认证与应用登录状态见 [OIDC 与应用会话](/oauth/oidc)。刷新、会话和凭证存储也可以存在于非 OAuth 系统中，相关章节按协议使用语境展开，不把通用业务策略写成 OAuth 的统一要求。
+授权流程与资源访问见 [OAuth 2.0](/oauth/)，用户身份认证与应用登录状态见 [OIDC 与应用会话](/oauth/oidc.html)。刷新、会话和凭证存储也可以存在于非 OAuth 系统中，相关章节按协议使用语境展开，不把通用业务策略写成 OAuth 的统一要求。
 
-通用定义见 [认证与令牌术语](/glossary/auth) 和 [JWT 字段与声明](/glossary/jwt)。
+通用定义见 [认证与令牌术语](/glossary/auth.html) 和 [JWT 字段与声明](/glossary/jwt.html)。
 
 ## 笔记
 
-- [**认识 JWT**](/jwt/structure) — 声明格式、内容保护与业务使用
-- [**签发与验证**](/jwt/verification) — 签发、解码、验签与声明校验的分工及接受条件
-- [**使用边界**](/jwt/usage-boundaries) — 业务权限、声明快照、凭证持有与额外状态
-- [**header 与签名算法**](/jwt/header) — 头部参数、算法限制与密钥选择
-- [**claims 与校验**](/jwt/claims) — 声明语义、时间与接收方校验
-- [**验签公钥与密钥轮换**](/jwt/verification-keys) — 可信公钥来源与新旧密钥的验证窗口
+- [**认识 JWT**](/jwt/structure.html) — 声明格式、内容保护与业务使用
+- [**签发与验证**](/jwt/verification.html) — 签发、解码、验签与声明校验的分工及接受条件
+- [**使用边界**](/jwt/usage-boundaries.html) — 业务权限、声明快照、凭证持有与额外状态
+- [**header 与签名算法**](/jwt/header.html) — 头部参数、算法限制与密钥选择
+- [**claims 与校验**](/jwt/claims.html) — 声明语义、时间与接收方校验
+- [**验签公钥与密钥轮换**](/jwt/verification-keys.html) — 可信公钥来源与新旧密钥的验证窗口
+- [**配套实验**](/jwt/lab/) — 按知识笔记进入对应实验，核对操作与输出

@@ -3,8 +3,13 @@ import { fileURLToPath } from 'node:url'
 import { glossaryPlugin } from './glossary-plugin.mjs'
 import { readSidebar } from './navigation.mjs'
 import { pageKindPlugin } from './page-kind.mjs'
+import { prepareSiteSources, siteLinksPlugin, sourcePageData } from '../../scripts/source-pages.mjs'
 
-const docsRoot = fileURLToPath(new URL('..', import.meta.url))
+const base = '/tech-notes/'
+const originalDocsRoot = fileURLToPath(new URL('..', import.meta.url))
+const labRoot = fileURLToPath(new URL('../../../lab/', import.meta.url))
+const prepared = prepareSiteSources({ docsRoot: originalDocsRoot, labRoot, base })
+const docsRoot = prepared.docsRoot
 
 /**
  * 中文分词：MiniSearch 默认按空格切词，中文没有空格，会整段变成一个 token。
@@ -36,11 +41,11 @@ function tokenizeZh(text: string): string[] {
   return tokens
 }
 
-const base = '/tech-notes/'
-
 export default defineConfig({
   lang: 'zh-CN',
   base,
+  srcDir: docsRoot,
+  transformPageData: sourcePageData(prepared.sources),
   vite: {
     plugins: [{
       name: 'wiki-dev-defaults',
@@ -65,7 +70,7 @@ export default defineConfig({
   description: '技术原理、实践与思考',
   lastUpdated: true,
   markdown: {
-    config: (md) => md.use(pageKindPlugin).use(glossaryPlugin, { docsRoot, base }),
+    config: (md) => md.use(pageKindPlugin).use(siteLinksPlugin, { docsRoot, base }).use(glossaryPlugin, { docsRoot, base }),
   },
   themeConfig: {
     nav: [

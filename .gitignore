@@ -35,6 +35,7 @@ tmp/
 # ---- VitePress ----
 wiki/docs/.vitepress/cache/
 wiki/docs/.vitepress/dist/
+wiki/docs/.vitepress/generated/
 
 # ---- pnpm 本地缓存 ----
 .pnpm-store/

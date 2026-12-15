@@ -31,6 +31,15 @@ pnpm dev --port 5182
 
 实验步骤见 [配套实验](lab/README.md)。实验按主题组织在 `lab/<主题>/`，先读对应 Wiki，再运行代码。
 
+实验 README 使用统一骨架：一级标题后先写 `准备工作`，再按连续的 `实验一：...`、`实验二：...` 组织实验；每个实验包含运行命令、输出示例和结果解释。检查 JWT 实验 README：
+
+```bash
+cd wiki
+pnpm check:lab-readmes
+```
+
+检查器默认扫描 `lab/jwt/*/README.md`，验证章节顺序、实验编号、命令引用和输出说明。新的实验主题完成同一骨架后，可将主题目录作为参数传给 `scripts/check-lab-readmes.mjs`；占位 README 不要求套用该骨架。
+
 ## 验证改动
 
 文档改动须构建通过：
@@ -39,7 +48,9 @@ pnpm dev --port 5182
 pnpm build
 ```
 
-构建处理 `wiki/docs/` 中的页面，检查 Markdown 链接的目标页面、术语定义和指向术语页的章节锚点。根目录及 `docs/` 中的 Markdown 不参与站点构建，须另行核对改动涉及的本地链接及章节锚点；外部链接及其锚点也须另行核对。
+预览和构建先将 `wiki/docs/` 与参与发布的实验 README 合并到 `wiki/docs/.vitepress/generated/`，再生成页面。实验 README 必须包含 `title`、`kind` 和 `order`。缺失来源、无效元数据、重名页面及缺失页面链接均报错；开发预览监听原始文档，正文和导航变更自动更新。
+
+构建检查 Markdown 链接的目标页面、术语定义和指向术语页的章节锚点。根目录及 `docs/` 中的 Markdown 不参与站点构建，须另行核对改动涉及的本地链接及章节锚点；外部链接及其锚点也须另行核对。链接写法见 [文档链接规范](docs/site-links.md)，来源规则见 [实验页面生成方案](docs/lab-pages.md)。
 
 修改 Wiki 代码时，除构建外，还须运行自动测试：
 
