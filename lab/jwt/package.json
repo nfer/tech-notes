@@ -2,9 +2,6 @@
   "name": "jwt-lab",
   "private": true,
   "type": "module",
-  "scripts": {
-    "test": "node test.mjs"
-  },
   "dependencies": {
     "jose": "6.2.19"
   }
