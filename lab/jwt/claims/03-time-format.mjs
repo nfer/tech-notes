@@ -20,8 +20,10 @@ for (const exp of [String(now + 120), null, {}]) {
   console.log('exp=' + JSON.stringify(exp) + '：类型错误')
 }
 
+const maxLifetime = 300
 const token = await issue({ exp: (now + 120) * 1000 })
 const { payload } = await jwtVerify(token, key, options(0))
 const lifetime = payload.exp - payload.iat
-assert.ok(lifetime > 300)
-console.log('误填毫秒值：基础校验通过，最长寿命规则拒绝')
+assert.ok(lifetime > maxLifetime)
+console.log('误填毫秒值：基础校验通过，签发到过期的跨度 ' + lifetime + ' 秒')
+console.log('跨度超过上限 ' + maxLifetime + ' 秒：拒绝')
