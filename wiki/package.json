@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test scripts/*.test.mjs",
+    "test": "node --test --test-timeout=30000 scripts/*.test.mjs",
+    "test:ci": "node --test --test-timeout=30000 --test-force-exit scripts/*.test.mjs",
     "check:lab-readmes": "node scripts/check-lab-readmes.mjs ../lab/jwt",
     "dev": "node scripts/dev-server.mjs",
     "build": "vitepress build docs",

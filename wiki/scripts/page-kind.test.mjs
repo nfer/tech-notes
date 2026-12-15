@@ -15,9 +15,16 @@ const themeUrl = new URL('../docs/.vitepress/theme/', import.meta.url)
 const require = createRequire(import.meta.url)
 const dependencyRoot = dirname(dirname(require.resolve('vitepress/package.json')))
 
-async function fixture(t) {
+// 冷启动的首次重建可能超过 5 秒，这里留足余量，超出仍由 --test-timeout 兜底。
+const RELOAD_DEADLINE_MS = 15000
+
+async function fixture(t, cleanups = []) {
   const root = await mkdtemp(join(tmpdir(), 'wiki-kind-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  // 先关停仍在运行的开发服务器，再删临时目录：反序会在删除时触发重载重启。
+  t.after(async () => {
+    for (const cleanup of cleanups.reverse()) await cleanup()
+    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
+  })
   // 临时目录只链接已安装的构建依赖，不复制正式文档或样例。
   await symlink(dependencyRoot, join(root, 'node_modules'), 'dir')
   await mkdir(join(root, '.vitepress/theme'), { recursive: true })
@@ -96,15 +103,16 @@ test('invalid kinds fail validation rather than rendering an unmarked article', 
 
 test('changing kind updates live navigation through the existing reload path', async (t) => {
   const { startDevServer } = await import('./dev-server.mjs')
-  const { root } = await fixture(t)
+  const cleanups = []
+  const { root } = await fixture(t, cleanups)
   await writeFile(join(root, 'sample/a.md'), page('Primary', 'note'))
   const app = await startDevServer(root, { host: '127.0.0.1', port: await availablePort(), strictPort: true }, { debounceMs: 40 })
-  t.after(() => app.close())
+  cleanups.push(() => app.close())
   const port = app.server.httpServer.address().port
   const url = `http://127.0.0.1:${port}/fixture/@siteData`
   const first = app.server
   await writeFile(join(root, 'sample/a.md'), page('Primary', 'extension'))
-  const deadline = Date.now() + 5000
+  const deadline = Date.now() + RELOAD_DEADLINE_MS
   while (Date.now() < deadline) {
     try {
       const source = await (await fetch(url)).text()

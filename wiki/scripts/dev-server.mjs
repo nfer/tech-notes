@@ -13,6 +13,7 @@ export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs 
   let snapshot
   let timer
   let restarting
+  let closing
   let closed = false
   let sourceRoot = docsRoot
   let sourceError
@@ -50,6 +51,7 @@ export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs 
   }
 
   async function boot() {
+    if (closed) return
     if (prepareSources) sourceRoot = prepareSources().docsRoot
     snapshot = JSON.stringify(readSidebar(sourceRoot))
     const next = await createServer(docsRoot, options, restart)
@@ -64,6 +66,11 @@ export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs 
     } })
     try {
       await next.listen()
+      // 关闭期间完成的重建立即回收，避免留下仍在监听的句柄。
+      if (closed) {
+        await next.close()
+        return
+      }
       // 重建后保持首次启动选择的端口，端口占用仍按 strictPort 处理。
       const address = next.httpServer.address()
       if (address && typeof address === 'object') options.port = address.port
@@ -111,16 +118,32 @@ export async function startDevServer(docsRoot, serverOptions = {}, { debounceMs 
   return {
     get server() { return server },
     async close() {
-      closed = true
-      clearTimeout(timer)
-      for (const watcher of watchers) watcher.close()
-      try {
-        await restarting
-      } finally {
-        await server.close()
-      }
+      if (!closing) closing = (async () => {
+        closed = true
+        clearTimeout(timer)
+        for (const watcher of watchers) watcher.close()
+        // 有界等待：一次卡住的重建不能把关闭和调用方一起拖死。
+        if (restarting) await bounded(restarting.catch(() => {}), 'pending restart')
+        await bounded(server.close(), 'server close')
+      })()
+      return closing
     },
   }
+}
+
+const CLOSE_TIMEOUT_MS = 5000
+
+/** 等待 promise 结束，但不超过关闭上限，超时只记录不抛出。 */
+function bounded(promise, label) {
+  let timer
+  const limit = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      console.warn(`[wiki] close timed out while waiting for ${label}`)
+      resolve()
+    }, CLOSE_TIMEOUT_MS)
+    timer.unref?.()
+  })
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer))
 }
 
 async function main() {

@@ -8,9 +8,16 @@ import { availablePort } from './test-port.mjs'
 
 const navigationUrl = new URL('../docs/.vitepress/navigation.mjs', import.meta.url)
 
-async function fixture(t) {
+// 冷启动的首次重建可能超过 5 秒，这里留足余量，超出仍由 --test-timeout 兜底。
+const RELOAD_DEADLINE_MS = 15000
+
+async function fixture(t, cleanups = []) {
   const root = await mkdtemp(join(tmpdir(), 'wiki-navigation-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  // 先关停仍在运行的开发服务器，再删临时目录：反序会在删除时触发重载重启。
+  t.after(async () => {
+    for (const cleanup of cleanups.reverse()) await cleanup()
+    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
+  })
   await mkdir(join(root, '.vitepress'))
   await mkdir(join(root, 'first'))
   await writeFile(join(root, 'index.md'), '# Fixture\n')
@@ -22,7 +29,8 @@ async function fixture(t) {
 
 async function running(t) {
   const { startDevServer } = await import('./dev-server.mjs')
-  const root = await fixture(t)
+  const cleanups = []
+  const root = await fixture(t, cleanups)
   const config = `import { readSidebar } from ${JSON.stringify(navigationUrl.href)}\nexport default { base: '/fixture/', themeConfig: { sidebar: readSidebar(${JSON.stringify(root)}) } }\n`
   await writeFile(join(root, '.vitepress/config.mjs'), config)
   let reloads = 0
@@ -30,7 +38,7 @@ async function running(t) {
     debounceMs: 40,
     onReload: () => { reloads += 1 },
   })
-  t.after(() => app.close())
+  cleanups.push(() => app.close())
   const address = app.server.httpServer.address()
   const base = `http://127.0.0.1:${address.port}/fixture/`
   async function sidebar() {
@@ -42,7 +50,7 @@ async function running(t) {
     return JSON.parse(JSON.parse(encoded)).themeConfig.sidebar
   }
   async function updated(expectation) {
-    const deadline = Date.now() + 5000
+    const deadline = Date.now() + RELOAD_DEADLINE_MS
     let last
     while (Date.now() < deadline) {
       try {

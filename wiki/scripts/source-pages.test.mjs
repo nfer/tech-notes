@@ -11,9 +11,16 @@ import { availablePort } from './test-port.mjs'
 const moduleUrl = new URL('./source-pages.mjs', import.meta.url)
 const dependencyRoot = dirname(dirname(createRequire(import.meta.url).resolve('vitepress/package.json')))
 
-async function fixture(t) {
+// 冷启动的首次重建可能超过 5 秒，这里留足余量，超出仍由 --test-timeout 兜底。
+const RELOAD_DEADLINE_MS = 15000
+
+async function fixture(t, cleanups = []) {
   const root = await mkdtemp(join(tmpdir(), 'wiki-sources-'))
-  t.after(() => rm(root, { recursive: true, force: true }))
+  // 先关停仍在运行的开发服务器，再删临时目录：反序会在删除时触发重载重启。
+  t.after(async () => {
+    for (const cleanup of cleanups.reverse()) await cleanup()
+    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
+  })
   const options = { docsRoot: join(root, 'docs'), labRoot: join(root, 'lab'), outputRoot: join(root, 'generated') }
   await mkdir(join(options.docsRoot, 'sample/lab'), { recursive: true })
   await mkdir(join(options.labRoot, 'sample/practice'), { recursive: true })
@@ -109,8 +116,8 @@ test('last updated uses the original README rather than the generated page', asy
   assert.deepEqual(hook({ relativePath: 'sample/lab/practice.md' }), { lastUpdated: 1234567890000 })
 })
 
-async function configured(t) {
-  const options = await fixture(t)
+async function configured(t, cleanups = []) {
+  const options = await fixture(t, cleanups)
   await symlink(dependencyRoot, join(dirname(options.docsRoot), 'node_modules'), 'dir')
   await mkdir(join(options.docsRoot, '.vitepress'))
   const navigation = new URL('../docs/.vitepress/navigation.mjs', import.meta.url).href
@@ -132,17 +139,18 @@ test('build renders the README route and rejects a missing source', async (t) =>
 test('preview updates README body and navigation, shows missing-source errors and recovers', async (t) => {
   const { prepareSiteSources } = await import(moduleUrl)
   const { startDevServer } = await import('./dev-server.mjs')
-  const options = await configured(t)
+  const cleanups = []
+  const options = await configured(t, cleanups)
   const app = await startDevServer(options.docsRoot, { host: '127.0.0.1', port: await availablePort(), strictPort: true }, {
     debounceMs: 40,
     prepareSources: () => prepareSiteSources(options),
     extraWatchRoots: [options.labRoot],
   })
-  t.after(() => app.close())
+  cleanups.push(() => app.close())
   const source = join(options.labRoot, 'sample/practice/README.md')
   const base = `http://127.0.0.1:${app.server.httpServer.address().port}/fixture/`
   async function until(check) {
-    const deadline = Date.now() + 5000
+    const deadline = Date.now() + RELOAD_DEADLINE_MS
     while (Date.now() < deadline) {
       try { if (await check()) return } catch {}
       await delay(25)
