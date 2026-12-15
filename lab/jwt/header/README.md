@@ -60,7 +60,7 @@ node header/03-key-id.mjs
 
 ```text
 kid=notes-1：找到可信密钥，验签通过
-kid=missing：无匹配密钥，拒绝
+kid=unknown：无匹配密钥，拒绝
 kid=Notes-1：无匹配密钥，拒绝
 kid=archive/notes-1：无匹配密钥，拒绝
 ```
