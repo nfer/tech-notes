@@ -1,6 +1,6 @@
 ---
 title: 使用边界
-kind: extension
+kind: lab
 order: 3
 description: 观察有效令牌、业务权限与验证状态的关系
 ---

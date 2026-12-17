@@ -36,7 +36,8 @@
   line-height: 20px;
 }
 
-.document-kind-extension {
+.document-kind-extension,
+.document-kind-lab {
   display: inline-flex;
   align-items: center;
   gap: 6px;

@@ -1,6 +1,6 @@
 ---
 title: 认识 JWT
-kind: extension
+kind: lab
 order: 1
 pageClass: jwt-structure-lab
 description: 从生成令牌开始，逐步解码、验签和篡改，对照输出示例理解实验结果

@@ -1,6 +1,6 @@
 ---
 title: 签发与验证
-kind: extension
+kind: lab
 order: 2
 description: 令牌的内容保护、信任声明、用途校验和签发依据
 ---

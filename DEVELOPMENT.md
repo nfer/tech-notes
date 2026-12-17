@@ -62,6 +62,8 @@ pnpm test
 
 测试修改与提交要求见 [AGENTS.md](AGENTS.md#测试修改与提交)。
 
+比较方案的原型和界面尝试按 [试验性开发规则](AGENTS.md#试验性开发) 执行，不强制先写测试。方案定稿后补齐必要测试、执行对应验证并清理调试内容；需求已确定的功能和缺陷修复仍采用 TDD。
+
 ## CI 与发布
 
 [Pages 工作流](.github/workflows/pages.yml)由 `main` 分支推送或手动触发，依次安装依赖、运行 Wiki 测试、构建站点并发布到 GitHub Pages。测试或构建失败时停止发布。
