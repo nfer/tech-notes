@@ -11,7 +11,7 @@
 | `wiki/docs/` | 知识笔记、术语和主题入口 |
 | `wiki/docs/.vitepress/generated/` | 普通笔记与实验 README 合并后的生成目录，不提交 |
 
-带有 `title`、`kind` 和 `order` 的实验 README 参与页面生成。尚未迁移的操作 README 不自动发布。主题及实验目录只能包含英文小写字母、数字和连字符。
+带有 `title`、`kind` 和 `order` 的实验 README 参与页面生成，实验类型填写 `kind: lab`。尚未迁移的操作 README 不自动发布。主题及实验目录只能包含英文小写字母、数字和连字符。
 
 `lab/jwt/structure/README.md` 映射为生成目录中的 `jwt/lab/structure.md`，网页地址为 `/jwt/lab/structure.html`。标题、类型和顺序直接读取 README 的 front-matter，不保留手写 Wiki 实验页。
 

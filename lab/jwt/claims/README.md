@@ -1,6 +1,6 @@
 ---
 title: claims 与校验
-kind: extension
+kind: lab
 order: 5
 description: 观察时间、接收方、主体和令牌标识的校验结果
 ---
