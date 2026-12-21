@@ -20,4 +20,4 @@ node structure/01-anatomy.mjs
 
 ## 本地运行与维护
 
-环境准备、Wiki 启动、测试构建和 CI 发布见 [开发说明](DEVELOPMENT.md)。协作、写作和提交规则见 [AGENTS.md](AGENTS.md)。
+环境准备、Wiki 启动、测试构建和 CI 发布见 [开发说明](DEVELOPMENT.md)。任务入口见 [AGENTS.md](AGENTS.md)，协作、开发与提交细则见 [协作、开发与提交规范](docs/development-guidelines.md)，文档写作细则见 [文档写作规范](docs/writing-guidelines.md)。

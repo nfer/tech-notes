@@ -44,6 +44,8 @@ pnpm check:lab-readmes
 
 ## 验证改动
 
+文档内容按[文档写作规范](docs/writing-guidelines.md)审核，实验 README 按[配套实验编写规范](docs/lab-guidelines.md)审核。
+
 文档改动须构建通过：
 
 ```bash
@@ -62,9 +64,9 @@ pnpm test
 
 `pnpm test` 使用 Node 内置测试运行器执行 `wiki/scripts/*.test.mjs`。Wiki 测试应能独立运行，无需手动启动服务；课程实验不纳入此入口。
 
-测试修改与提交要求见 [AGENTS.md](AGENTS.md#测试修改与提交)。
+测试修改与提交要求见 [协作、开发与提交规范](docs/development-guidelines.md#测试修改与提交)。
 
-比较方案的原型和界面尝试按 [试验性开发规则](AGENTS.md#试验性开发) 执行，不强制先写测试。方案定稿后补齐必要测试、执行对应验证并清理调试内容；需求已确定的功能和缺陷修复仍采用 TDD。
+比较方案的原型和界面尝试按[试验性开发规则](docs/development-guidelines.md#试验性开发)执行。
 
 ## CI 与发布
 
