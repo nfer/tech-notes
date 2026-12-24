@@ -1,16 +1,39 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  reviewEnabled, reviewStorageKey, createMark, resolveMarks, readMarks, writeMarks, reviewNavigation,
+  reviewEnabled, reviewStorageKey, createMark, resolveMarks, readMarks, writeMarks,
 } from '../docs/.vitepress/theme/review-marks.mjs'
 
-test('审查模式仅由明确的 URL 参数开启', () => {
-  for (const query of ['', '?review=0', '?review=false', '?review', '?review=2']) {
-    assert.equal(reviewEnabled(query), false)
+function localStore() {
+  const values = new Map()
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
   }
-  assert.equal(reviewEnabled('?other=1&review=1'), true)
-  assert.equal(reviewEnabled('?review=1&review=0'), false, '重复参数不启用')
+}
+
+test('URL 参数执行开关动作，无参数页面与刷新沿用浏览器状态', () => {
+  const storage = localStore()
+  assert.equal(reviewEnabled('', storage), false, '未设置时默认关闭')
+  assert.equal(reviewEnabled('?other=1&review=1', storage), true)
+  assert.equal(reviewEnabled('', storage), true, '移除参数后仍开启')
+  assert.equal(reviewEnabled('?other=2', { ...storage }), true, '新页面重新读取同一份存储')
+  assert.equal(reviewEnabled('?review=0', storage), false)
+  assert.equal(reviewEnabled('', { ...storage }), false, '关闭后刷新仍关闭')
+  assert.equal(reviewEnabled('?review=1', storage), true, '可再次开启')
   assert.notEqual(reviewStorageKey('/fixture/a.html'), reviewStorageKey('/fixture/b.html'))
+})
+
+test('无效或重复参数不改变已保存的开关', () => {
+  const storage = localStore()
+  for (const query of ['', '?review=0', '?review=false', '?review', '?review=2']) {
+    assert.equal(reviewEnabled(query, storage), false)
+  }
+  reviewEnabled('?review=1', storage)
+  for (const query of ['?review=false', '?review', '?review=2', '?review=1&review=0']) {
+    assert.equal(reviewEnabled(query, storage), true)
+    assert.equal(reviewEnabled('', storage), true)
+  }
 })
 
 test('记录精确圈选范围，拒绝空白、越界和歧义段落', () => {
@@ -25,15 +48,21 @@ test('记录精确圈选范围，拒绝空白、越界和歧义段落', () => {
   assert.equal(createMark(['  text'], 0, 0, 2), null)
 })
 
-test('站内导航继承开启参数，保留显式关闭、其他参数和锚点', () => {
-  const current = 'https://fixture.test/notes/a.html?review=1'
-  assert.equal(reviewNavigation('/notes/b.html?other=2#section', current, '/notes/'),
-    'https://fixture.test/notes/b.html?other=2&review=1#section')
-  for (const href of ['/notes/b.html?review=0', '/notes/b.html?review=1',
-    '/outside/b.html', 'https://other.test/notes/b.html', '/notes/file.pdf']) {
-    assert.equal(reviewNavigation(href, current, '/notes/'), null)
+test('开关动作保留审核记录，存储失败不能声称持久开启', () => {
+  const storage = localStore()
+  const key = reviewStorageKey('/fixture/a.html')
+  const mark = createMark(['Reviewed sentence.'], 0, 0, 8)
+  writeMarks(storage, key, [mark])
+  reviewEnabled('?review=1', storage)
+  reviewEnabled('?review=0', storage)
+  assert.deepEqual(readMarks(storage, key), [mark])
+  const blocked = {
+    getItem() { throw new Error('blocked') },
+    setItem() { throw new Error('quota') },
   }
-  assert.equal(reviewNavigation('/notes/b.html', current.replace('review=1', 'review=0'), '/notes/'), null)
+  assert.equal(reviewEnabled('', blocked), false)
+  assert.throws(() => reviewEnabled('?review=1', blocked), /quota/)
+  assert.throws(() => reviewEnabled('?review=0', blocked), /quota/)
 })
 
 test('刷新、无关段落插入和调序保留原圈选', () => {
