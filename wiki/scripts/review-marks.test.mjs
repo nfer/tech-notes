@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  reviewEnabled, reviewStorageKey, createMark, resolveMarks, readMarks, writeMarks,
+  reviewEnabled, reviewStorageKey, createMark, resolveMarks, readMarks, writeMarks, reviewNavigation,
 } from '../docs/.vitepress/theme/review-marks.mjs'
 
 test('审查模式仅由明确的 URL 参数开启', () => {
@@ -23,6 +23,17 @@ test('记录精确圈选范围，拒绝空白、越界和歧义段落', () => {
     assert.equal(createMark(blocks, 1, start, end), null)
   }
   assert.equal(createMark(['  text'], 0, 0, 2), null)
+})
+
+test('站内导航继承开启参数，保留显式关闭、其他参数和锚点', () => {
+  const current = 'https://fixture.test/notes/a.html?review=1'
+  assert.equal(reviewNavigation('/notes/b.html?other=2#section', current, '/notes/'),
+    'https://fixture.test/notes/b.html?other=2&review=1#section')
+  for (const href of ['/notes/b.html?review=0', '/notes/b.html?review=1',
+    '/outside/b.html', 'https://other.test/notes/b.html', '/notes/file.pdf']) {
+    assert.equal(reviewNavigation(href, current, '/notes/'), null)
+  }
+  assert.equal(reviewNavigation('/notes/b.html', current.replace('review=1', 'review=0'), '/notes/'), null)
 })
 
 test('刷新、无关段落插入和调序保留原圈选', () => {
