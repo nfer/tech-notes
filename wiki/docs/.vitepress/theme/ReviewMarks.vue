@@ -1,12 +1,12 @@
 <script setup>
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { useData, useRouter } from 'vitepress'
-import { reviewEnabled, reviewNavigation } from './review-marks.mjs'
+import { useRouter } from 'vitepress'
+import { reviewEnabled } from './review-marks.mjs'
 import { startReview } from './review-dom.mjs'
 
 const router = useRouter()
-const { site } = useData()
 const enabled = ref(false)
+const modeError = ref('')
 const state = ref({ count: 0, candidate: null, notice: '' })
 const closeUrl = ref('')
 let controller
@@ -14,8 +14,6 @@ let mounted = false
 let generation = 0
 let previousAfterRouteChange
 let afterRouteChange
-let previousBeforeRouteChange
-let beforeRouteChange
 
 async function sync() {
   const current = ++generation
@@ -23,29 +21,27 @@ async function sync() {
   controller = undefined
   enabled.value = false
   state.value = { count: 0, candidate: null, notice: '' }
+  modeError.value = ''
   await nextTick()
   if (!mounted || current !== generation) return
-  enabled.value = reviewEnabled(location.search)
+  let storage
+  try { storage = window.localStorage } catch { /* 浏览器可能禁用站点存储。 */ }
+  try { enabled.value = reviewEnabled(location.search, storage) } catch {
+    modeError.value = '无法保存审查开关，请检查浏览器站点存储或可用空间。'
+    return
+  }
   if (!enabled.value) return
   const url = new URL(location.href)
   url.searchParams.set('review', '0')
   closeUrl.value = url.href
   const root = document.querySelector('.VPContent')
   if (root) controller = startReview(root, {
-    base: site.value.base,
     onState: (value) => { state.value = value },
   })
 }
 
 onMounted(() => {
   mounted = true
-  previousBeforeRouteChange = router.onBeforeRouteChange
-  beforeRouteChange = async (href) => {
-    const inherited = reviewNavigation(href, location.href, site.value.base)
-    if (inherited) { await router.go(inherited); return false }
-    return previousBeforeRouteChange?.(href)
-  }
-  router.onBeforeRouteChange = beforeRouteChange
   previousAfterRouteChange = router.onAfterRouteChange
   const previous = previousAfterRouteChange ?? router.onAfterRouteChanged
   afterRouteChange = async (href) => { await previous?.(href); await sync() }
@@ -57,15 +53,14 @@ onUnmounted(() => {
   generation++
   controller?.dispose()
   if (router.onAfterRouteChange === afterRouteChange) router.onAfterRouteChange = previousAfterRouteChange
-  if (router.onBeforeRouteChange === beforeRouteChange) router.onBeforeRouteChange = previousBeforeRouteChange
 })
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="enabled" class="review-status" aria-label="文档审查模式">
-      <span role="status" aria-live="polite">{{ state.notice || `圈选正文标记审核通过 · ${state.count} 处` }}</span>
-      <a :href="closeUrl">关闭审查</a>
+    <div v-if="enabled || modeError" class="review-status" aria-label="文档审查模式">
+      <span role="status" aria-live="polite">{{ modeError || state.notice || `圈选正文标记审核通过 · ${state.count} 处` }}</span>
+      <a v-if="enabled" :href="closeUrl">关闭审查</a>
     </div>
     <div v-if="enabled && state.candidate" class="review-toolbar"
       :style="{ left: `${state.candidate.left}px`, top: `${state.candidate.top}px` }">

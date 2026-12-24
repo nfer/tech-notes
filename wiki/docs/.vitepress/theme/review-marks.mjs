@@ -1,20 +1,17 @@
-export function reviewEnabled(search) {
+const modeKey = 'wiki-review:mode:v1'
+
+export function reviewEnabled(search, storage) {
   const values = new URLSearchParams(search).getAll('review')
-  return values.length === 1 && values[0] === '1'
+  if (values.length === 1 && (values[0] === '1' || values[0] === '0')) {
+    // 显式参数执行持久开关动作；写入失败由页面提示，不声称已经保存。
+    storage.setItem(modeKey, values[0])
+    return values[0] === '1'
+  }
+  try { return storage.getItem(modeKey) === '1' } catch { return false }
 }
 
 export function reviewStorageKey(pathname) {
   return `wiki-review:v1:${pathname}`
-}
-
-export function reviewNavigation(href, current, base) {
-  const from = new URL(current)
-  const url = new URL(href, from)
-  if (!reviewEnabled(from.search) || url.origin !== from.origin || !url.pathname.startsWith(base)
-    || (!url.pathname.endsWith('/') && !url.pathname.endsWith('.html'))
-    || url.searchParams.has('review')) return null
-  url.searchParams.set('review', '1')
-  return url.href
 }
 
 function validMark(mark) {
