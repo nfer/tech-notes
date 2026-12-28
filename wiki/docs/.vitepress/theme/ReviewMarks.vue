@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { useRouter } from 'vitepress'
+import { useData, useRouter } from 'vitepress'
 import { reviewEnabled } from './review-marks.mjs'
 import { startReview } from './review-dom.mjs'
 
@@ -8,7 +8,7 @@ const router = useRouter()
 const enabled = ref(false)
 const modeError = ref('')
 const state = ref({ count: 0, notice: '' })
-const closeUrl = ref('')
+const { site } = useData()
 let controller
 let mounted = false
 let generation = 0
@@ -26,14 +26,20 @@ async function sync() {
   if (!mounted || current !== generation) return
   let storage
   try { storage = window.localStorage } catch { /* 浏览器可能禁用站点存储。 */ }
-  try { enabled.value = reviewEnabled(location.search, storage) } catch {
-    modeError.value = '无法保存审查开关，请检查浏览器站点存储或可用空间。'
+  const url = new URL(location.href)
+  try {
+    enabled.value = reviewEnabled(url.search, storage, {
+      base: site.value.base,
+      onCleared() {
+        url.searchParams.delete('review')
+        history.replaceState(history.state, '', url)
+      },
+    })
+  } catch {
+    modeError.value = '无法执行审核操作，请检查浏览器站点存储。'
     return
   }
   if (!enabled.value) return
-  const url = new URL(location.href)
-  url.searchParams.set('review', '0')
-  closeUrl.value = url.href
   const root = document.querySelector('.VPDoc main.main')
   if (root) controller = startReview(root, {
     onState: (value) => { state.value = value },
@@ -60,7 +66,6 @@ onUnmounted(() => {
   <Teleport to="body">
     <div v-if="enabled || modeError" class="review-status" aria-label="文档审查模式">
       <span role="status" aria-live="polite">{{ modeError || state.notice || `已审核 ${state.count} 块` }}</span>
-      <a v-if="enabled" :href="closeUrl">关闭审查</a>
     </div>
   </Teleport>
 </template>
@@ -154,14 +159,6 @@ li.wiki-review-block:hover:not(:has(.wiki-review-block:hover)) > .wiki-review-sl
   bottom: 16px;
   right: 16px;
   max-width: calc(100vw - 32px);
-  display: flex;
-  gap: 12px;
-  align-items: center;
   padding: 8px 12px;
-}
-.review-status a { flex-shrink: 0; color: var(--vp-c-brand-1); }
-.review-status a:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 3px;
 }
 </style>

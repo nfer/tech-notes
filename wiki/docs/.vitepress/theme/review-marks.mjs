@@ -1,11 +1,19 @@
 const modeKey = 'wiki-review:mode:v1'
 
-export function reviewEnabled(search, storage) {
+export function reviewEnabled(search, storage, { base = '/', onCleared } = {}) {
   const values = new URLSearchParams(search).getAll('review')
   if (values.length === 1 && (values[0] === '1' || values[0] === '0')) {
     // 显式参数执行持久开关动作；写入失败由页面提示，不声称已经保存。
     storage.setItem(modeKey, values[0])
     return values[0] === '1'
+  }
+  if (values.length === 1 && values[0] === 'clear') {
+    const prefixes = ['wiki-review:v1:', 'wiki-review:v2:'].map((prefix) => prefix + base)
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index))
+    for (const key of keys) {
+      if (prefixes.some((prefix) => key?.startsWith(prefix))) storage.removeItem(key)
+    }
+    onCleared?.()
   }
   try { return storage.getItem(modeKey) === '1' } catch { return false }
 }
