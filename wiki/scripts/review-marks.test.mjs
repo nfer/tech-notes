@@ -7,6 +7,9 @@ import {
 function localStore() {
   const values = new Map()
   return {
+    get length() { return values.size },
+    key: (index) => [...values.keys()][index] ?? null,
+    removeItem: (key) => values.delete(key),
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
   }
@@ -132,4 +135,28 @@ test('按视口和侧栏的实际空隙放置按钮，留足 8px 间距', async 
   assert.equal(reviewButtonFits(827, 66, 1280, rect), false)
   assert.equal(reviewButtonFits(826, 66, 899, null), false)
   assert.equal(reviewButtonFits(826, 66, 900, { left: 100, right: 300 }), true)
+})
+
+test('clear 一次清空当前 Wiki 的新旧标记，保留开关和其他站点数据', () => {
+  for (const mode of ['1', '0']) {
+    const storage = localStore()
+    reviewEnabled('?review=' + mode, storage)
+    const old = 'wiki-review:v1:/notes/a.html'
+    const current = reviewStorageKey('/notes/b.html')
+    const other = reviewStorageKey('/notes-extra/c.html')
+    for (const key of [old, current, other, 'theme']) storage.setItem(key, 'fixture')
+    const url = new URL('https://example.org/notes/?x=1&review=clear#one')
+    const options = { base: '/notes/', onCleared: () => url.searchParams.delete('review') }
+    reviewEnabled('?review=clear&review=0', storage, options)
+    assert.equal(storage.getItem(old), 'fixture')
+    assert.equal(reviewEnabled(url.search, storage, options), mode === '1')
+    assert.equal(url.search + url.hash, '?x=1#one')
+    assert.equal(storage.getItem(old), null)
+    assert.equal(storage.getItem(current), null)
+    assert.equal(storage.getItem(other), 'fixture')
+    assert.equal(storage.getItem('theme'), 'fixture')
+    storage.setItem(current, 'new')
+    reviewEnabled(url.search, storage, options)
+    assert.equal(storage.getItem(current), 'new')
+  }
 })
