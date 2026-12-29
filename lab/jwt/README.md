@@ -6,10 +6,11 @@
 | --- | --- | --- |
 | 认识 JWT | [认识 JWT](../../wiki/docs/jwt/structure.md) | [实验步骤](structure/README.md) |
 | 签发与验证 | [签发与验证](../../wiki/docs/jwt/verification.md) | [实验步骤](verification/README.md) |
+| claims 与校验 | [声明校验](../../wiki/docs/jwt/claims.md) | [实验步骤](claims/README.md) |
 | 使用边界 | [使用边界](../../wiki/docs/jwt/usage-boundaries.md) | [实验步骤](usage-boundaries/README.md) |
-| header 与签名算法 | [header 与签名算法](../../wiki/docs/jwt/header.md) | [实验步骤](header/README.md) |
-| claims 与校验 | [claims 与校验](../../wiki/docs/jwt/claims.md) | [实验步骤](claims/README.md) |
-| 验签公钥与密钥轮换 | [验签公钥与密钥轮换](../../wiki/docs/jwt/verification-keys.md) | [实验步骤](verification-keys/README.md) |
+| header 与签名算法 | [按协议检查头部参数](../../wiki/docs/jwt/header.md) | [实验步骤](header/README.md) |
+| JWE 紧凑格式的五段 | [JWE 紧凑格式的五段](../../wiki/docs/jwt/jwe.md) | [实验步骤](jwe/README.md) |
+| 验签公钥与密钥轮换 | [验签公钥的缓存与轮换](../../wiki/docs/jwt/verification-keys.md) | [实验步骤](verification-keys/README.md) |
 
 ## 运行
 
@@ -21,16 +22,3 @@ pnpm install --frozen-lockfile
 ```
 
 各组的运行命令见上表。依赖由当前目录的锁文件确定。
-
-## 目录
-
-```text
-structure/            认识 JWT 的八个独立操作脚本
-verification/         签发与验证实验
-usage-boundaries/     使用边界实验
-header/               头部与签名算法实验
-claims/               声明校验实验
-verification-keys/    公钥与密钥轮换实验
-package.json          JWT 实验命令与依赖
-pnpm-lock.yaml        锁定依赖版本
-```

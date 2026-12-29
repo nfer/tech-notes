@@ -12,6 +12,7 @@ JWT 是表达一组声明的令牌格式。笔记讨论声明的组织、内容�
 - [JWT 主题与笔记目录](/jwt/)
 - [认识 JWT](/jwt/structure.html) — 声明格式与签名保护
 - [签发与验证](/jwt/verification.html) — 可信密钥、算法与声明的验证条件
+- [声明校验](/jwt/claims.html) — 核对身份、接收方和时间条件
 - [使用边界](/jwt/usage-boundaries.html) — 声明快照、请求权限与令牌失效
 
 ## OAuth 2.0
