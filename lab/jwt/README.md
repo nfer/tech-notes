@@ -9,6 +9,7 @@
 | claims 与校验 | [声明校验](../../wiki/docs/jwt/claims.md) | [实验步骤](claims/README.md) |
 | 使用边界 | [使用边界](../../wiki/docs/jwt/usage-boundaries.md) | [实验步骤](usage-boundaries/README.md) |
 | header 与签名算法 | [按协议检查头部参数](../../wiki/docs/jwt/header.md) | [实验步骤](header/README.md) |
+| JWE 紧凑格式的五段 | [JWE 紧凑格式的五段](../../wiki/docs/jwt/jwe.md) | [实验步骤](jwe/README.md) |
 | 验签公钥与密钥轮换 | [验签公钥的缓存与轮换](../../wiki/docs/jwt/verification-keys.md) | [实验步骤](verification-keys/README.md) |
 
 ## 运行

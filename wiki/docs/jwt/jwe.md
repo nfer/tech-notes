@@ -26,3 +26,7 @@ JWE 加密 JWT 声明时，用五个以点号分隔的字段携带解密和完�
 解析头部只能读出算法等参数；接收方还要按约定取得密钥，解密并验证认证标签，才能使用明文（[RFC 7516 §5.2](https://www.rfc-editor.org/rfc/rfc7516.html#section-5.2)、[RFC 7518 §4.5](https://www.rfc-editor.org/rfc/rfc7518.html#section-4.5)）。
 
 在三段式签名 JWT 中，解码第二段即可读出声明。在 JWE 中，声明位于加密内容里。恢复明文后，接收方仍要按用途检查签发方、接收方与有效期，见[声明校验](/jwt/claims.html)。
+
+## 配套实验
+
+[JWE 紧凑格式的五段配套实验](/jwt/lab/jwe.html)。
