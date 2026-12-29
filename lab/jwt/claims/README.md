@@ -1,7 +1,7 @@
 ---
 title: claims 与校验
 kind: lab
-order: 5
+order: 3
 description: 观察时间、接收方、主体和令牌标识的校验结果
 ---
 

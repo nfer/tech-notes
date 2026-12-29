@@ -1,7 +1,7 @@
 ---
 title: header 与签名算法
 kind: lab
-order: 4
+order: 5
 description: 观察允许算法、令牌类型及可信密钥选择
 ---
 
